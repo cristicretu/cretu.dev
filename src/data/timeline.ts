@@ -45,7 +45,7 @@ export const timeline: TimelineEntry[] = [
   { date: '2026-02-19', kind: 'launch', title: 'penflow', href: 'https://penflow.cretu.dev/' },
   { date: '2026-06-08', kind: 'achievement', title: 'finished pathfinder and cs degree at ubb' },
   { date: '2026-08-04', kind: 'launch', title: 'diri', href: 'https://diri.sh' },
-  { date: '2026-08-17', kind: 'launch', title: 'anara for ios', href: 'https://anara.com/' },
+  { date: '2026-09-09', kind: 'launch', title: 'launched anara for ios', href: 'https://anara.com/' },
   { date: '2026-10-09', kind: 'launch', title: 'rebuilt cretu.dev as a meadow', href: 'https://github.com/cristicretu/cretu.dev' },
   { date: '2026-11-02', kind: 'launch', title: '120fps webgl pdf engine in lector', href: 'https://github.com/anaralabs/lector' },
   { date: '2026-12-05', kind: 'talk', title: 'one engineer, a team of 30 at devfest cluj-napoca', href: 'https://github.com/cristicretu/one-engineer-team-of-30' },
@@ -59,7 +59,7 @@ export const timeline: TimelineEntry[] = [
   { date: '2025-08', kind: 'life', title: 'first trip to the us, san francisco' },
   { date: '2026-06', kind: 'life', title: 'anara offsite in greece' },
   { date: '2026-07', kind: 'life', title: 'anara offsite in cluj' },
-  { date: '2026-10', kind: 'life', title: 'a month in spain, fell for madrid' },
+  { date: '2026-10', kind: 'life', title: 'a week in madrid' },
   { date: '2026-11', kind: 'life', title: 'a month in new york' },
 
   // More entries, e.g.

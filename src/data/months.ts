@@ -116,19 +116,19 @@ export const months: Record<string, string> = {
   '2026-04':
     "wrapped up almost four months of agent 3.0 and the redesign. i also started code-reviewer, a tool for reviewing code.",
   '2026-05':
-    "switched to parallel git worktrees and output doubled. pathfinder had its big breakthrough with the proximity bumper, on-device fastvlm, and imu-anchored ransac. started supernova with mihai and shipped anara's design system and perf harness.",
+    "switched to parallel git worktrees and output doubled. pathfinder had its big breakthrough with the proximity bumper, on-device fastvlm, and imu-anchored ransac. shipped anara's design system and perf harness.",
   '2026-06':
-    "finished the 67-page thesis and wrapped up three years of cs at ubb. launched the new anara.com, shipped supernova with mihai, and headed to greece for the anara offsite.",
+    "finished the 67-page thesis and wrapped up three years of cs at ubb. launched the new anara.com, helped mihai a bit on supernova, and headed to greece for the anara offsite.",
   '2026-07':
     "anara offsites in greece and cluj, and started dirijor in private to run coding agents without electron. at the end of the month i wrote problems you can only outgrow.",
   '2026-08':
-    "launched diri publicly on aug 4 in rust and gpui, and built the anara ios app from scratch in two weeks and a weekend. switched to autonomous agent loops and monthly output jumped past 1,400.",
+    "launched diri publicly on aug 4 in rust and gpui (later hitting 3k users), and built the anara ios app from scratch in two weeks and a weekend. switched to autonomous agent loops and monthly output jumped past 1,400.",
   '2026-09':
-    "diri exploded past 400 merged prs in a single month, anara ios hit external testflight with a native note editor and 31 languages, and on the side i built huggy, visual-pr, and started pingpong with mihai.",
+    "diri exploded past 400 merged prs in a single month, we launched anara ios with a native note editor and 31 languages, and on the side i built visual-pr and started pingpong with mihai.",
   '2026-10':
-    "crossed 2,000 contributions. rebuilt anara around the countable set and clinical motion, ran 30 whole-app ux explorations in 48 hours, rebuilt cretu.dev as a meadow, published my full ubb archive, spent a month in spain, and somehow shipped kerf, asides, and cs2mac.",
+    "crossed 2,000 contributions. worked on ui lints at anara, rebuilt cretu.dev as a meadow, published my full ubb archive, spent a week in madrid, and shipped kerf and cs2mac.",
   '2026-11':
-    "spent a month in new york, easily the happiest month of my life so far. shipped anara's 120fps webgl pdf engine, custom dock engine, prosemirror migration with lean 4 proofs, a native rust desktop port in three weeks, anara review replacing a $10k/month vendor, and built oído for spanish immersion.",
+    "spent a month in new york, easily the happiest month of my life so far. shipped anara's 120fps webgl pdf engine, custom dock engine, prosemirror migration with lean 4 proofs, a native rust desktop port in three weeks, and built oído for spanish immersion.",
   '2026-12':
-    "ran the 'one engineer, a team of 30' workshop at google devfest cluj-napoca, rewrote diri in odin (diri 2.0) with a rebuilt computer-use stack and diri-reflex, and closed the year with 2,500+ contributions plus agora, stratum, design-eng-video, and pov.",
+    "ran the 'one engineer, a team of 30' workshop at google devfest cluj-napoca, rewrote diri in odin (diri 2.0) with a rebuilt computer-use stack and diri-reflex, and closed the year with 2,500+ contributions plus design-eng-video and pov.",
 };

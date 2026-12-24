@@ -28,13 +28,6 @@ export const works: WorkCardType[] = [
     link: "https://github.com/cristicretu/design-eng-video",
   },
   {
-    title: "Stratum",
-    description: "odin and metal 4 raytraced tactical engine",
-    year: 2026,
-    date: "2026-12-16",
-    authors: ["Cristian Crețu"],
-  },
-  {
     title: "Diri Reflex",
     description: "local neural engine visual-motor sidecar",
     year: 2026,
@@ -52,13 +45,6 @@ export const works: WorkCardType[] = [
     img: "/static/images/work/diri.webp",
   },
   {
-    title: "Agora",
-    description: "local-first social discovery and reply workbench",
-    year: 2026,
-    date: "2026-12-14",
-    authors: ["Mihai Farcaș", "Cristian Crețu"],
-  },
-  {
     title: "One Engineer, a Team of 30",
     description: "devfest cluj-napoca 2026 hands-on ai agent workshop",
     year: 2026,
@@ -72,14 +58,6 @@ export const works: WorkCardType[] = [
     year: 2026,
     date: "2026-11-24",
     authors: ["Cristian Crețu"],
-  },
-  {
-    title: "Anara Review",
-    description: "in-house self-learning ai pr reviewer",
-    year: 2026,
-    date: "2026-11-24",
-    authors: ["Cristian Crețu"],
-    company: "Anara",
   },
   {
     title: "Anara Desktop",
@@ -97,14 +75,6 @@ export const works: WorkCardType[] = [
     authors: ["Cristian Crețu"],
     company: "Anara",
     link: "https://github.com/anaralabs/lector",
-  },
-  {
-    title: "Asides",
-    description: "talk through bugs into markdown notes",
-    year: 2026,
-    date: "2026-10-18",
-    authors: ["Mihai Farcaș", "Cristian Crețu"],
-    link: "https://github.com/mihaicristianfarcas/asides",
   },
   {
     title: "cs2mac",
@@ -137,13 +107,6 @@ export const works: WorkCardType[] = [
     authors: ["Mihai Farcaș", "Cristian Crețu"],
   },
   {
-    title: "Huggy",
-    description: "menu-bar plushie that squeezes your screen",
-    year: 2026,
-    date: "2026-09-24",
-    authors: ["Cristian Crețu"],
-  },
-  {
     title: "Visual PR",
     description: "evidence-first pull request agent skill",
     year: 2026,
@@ -172,13 +135,6 @@ export const works: WorkCardType[] = [
     year: 2026,
     date: "2026-07-01",
     authors: ["Cristian Crețu"],
-  },
-  {
-    title: "Supernova",
-    description: "live shader and video wallpapers for macos",
-    year: 2026,
-    date: "2026-06-02",
-    authors: ["Mihai Farcaș", "Cristian Crețu"],
   },
   {
     title: "anara.com",

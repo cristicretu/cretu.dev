@@ -22,37 +22,36 @@ Then May happened.
 
 May was when I stopped babysitting one coding agent and started running parallel git worktrees. Output literally doubled overnight. That same month Pathfinder had its real breakthrough. Walking around furnished rooms blindfolded proved that my fancy DWA planner was structurally broken in tight spaces, so I pivoted to a minimum-intervention proximity bumper, bolted FastVLM 0.5B on device, ran an offline eval over ~8,800 recorded frames, and wrote IMU-anchored RANSAC that cut blocked-rate by 34%.
 
-In June I finished the 67-page thesis (even spun up a critique/fix agent fleet to polish the figures to print quality and caught 21 bad citations before submitting), wrapped up three years of CS at UBB, shipped the new `anara.com`, and built **Supernova** with Mihai (live GLSL and video wallpapers for macOS, plus desktop icons that fall with your MacBook's accelerometer because why not).
+In June I finished the 67-page thesis, wrapped up three years of CS at UBB, shipped the new `anara.com`, and helped Mihai a tiny bit on **Supernova**.
 
 University was done. Safe mode was supposed to end there. Actually it ended a couple weeks later in Greece.
 
 # Summer: Greece, Diri, and the curve going vertical
 
-We did an Anara offsite in **Greece** in June/July, and later another one back home in **Cluj**. Greece was the turning point of the whole year. I met someone there who ended up changing the shape of my 2026 without even trying. More on that in a second, because right after I got back my brain went completely feral on software.
+We did an Anara offsite in **Greece** in June/July, and later another one back home in **Cluj**. Met someone great in Greece, and the rest of the summer moved fast.
 
-In July I got fed up with running coding agents inside slow wrappers and started `dirijor` in private. Three weeks and twenty releases later it had a daemon, a CLI, MCP tools, and session resume. On August 4 I deleted the Swift prototype, rewrote the frontend in Rust and GPUI, and open-sourced it as [Diri](https://diri.sh).
+In July I got fed up with running coding agents inside slow wrappers and started `dirijor` in private. Three weeks and twenty releases later it had a daemon, a CLI, MCP tools, and session resume. On August 4 I deleted the Swift prototype, rewrote the frontend in Rust and GPUI, and open-sourced it as [Diri](https://diri.sh). We ended up hitting 3k users on it.
 
 August was the second phase shift. Worktrees weren't the bottleneck anymore, reviewing was. So I switched to autonomous agent loops: one model builds, another QAs, repeat overnight. Monthly contributions jumped from 740 to 1,460.
 
-In the middle of all that, I built the **Anara iOS app** from zero in SwiftUI and TextKit. Chat-first shell, custom haptic vocabulary, shake-to-record bug reports, VoiceOver, streaming text that doesn't jump around. In September it hit external TestFlight with a native note editor and 31 languages. Meanwhile Diri exploded to 400+ PRs in a single month, and somewhere between deploys I built **Huggy** (a squishy menu-bar creature for two people that literally squeezes the other person's screen when you hold it) and a multiplayer office-chair sumo game with rollback netcode.
+In the middle of all that, I built the **Anara iOS app** from zero in SwiftUI and TextKit. Chat-first shell, custom haptic vocabulary, shake-to-record bug reports, VoiceOver, streaming text that doesn't jump around. We launched it in September with a native note editor and 31 languages. Meanwhile Diri exploded to 400+ PRs in a single month, and somewhere between deploys I built a multiplayer office-chair sumo game with rollback netcode.
 
 If you told 2024 me that one guy with a laptop and a stack of tokens could ship a native macOS agent workbench, a full iOS app, and a rollback-netcode party game in the same sixty days, I would've laughed at you. Now it's just Tuesday.
 
 # Autumn: Madrid, New York, and building everything from scratch
 
-Somewhere in the fall I spent a month in **Spain** and fell hard for Madrid. It was the first time it really hit me how much I'd outgrown my old comfort zone. I also wanted to actually speak Spanish instead of doing Duolingo streaks, so I built **Oído** on my phone: binaural live-call immersion for wired headphones with a Madrid tutor.
+Somewhere in the fall I spent a week in **Madrid** and loved it. It was the first time it really hit me how much I'd outgrown my old comfort zone. I also wanted to actually speak Spanish instead of doing Duolingo streaks, so I built **Oído** on my phone: binaural live-call immersion for wired headphones with a Madrid tutor.
 
 Then I spent a month in **New York** (got back November 20). Easily the happiest month of my life so far. Everything in New York moves at the frequency my head already runs at. Walking around Manhattan after shipping code all day rewired how I think about where and how I want to spend my 20s. You don't realize how small your default map is until you actually live somewhere bigger for a month instead of visiting for four days.
 
 While all that was happening off-screen, October and November were the craziest engineering stretch I've ever had:
 
 - Crossed 2,000 contributions in October once orchestrators (agents spawning agents) became my default workflow.
-- Rebuilt Anara's UI around **The Countable Set** (14 primitives and a literal guard that stops humans or agents from inventing a 15th) and one clinical motion system. Spent 48 hours building thirty completely different whole-app shells just to throw 29 away.
+- Worked on UI lints at Anara.
 - Stopped tolerating slow third-party libraries and wrote our own: a **120fps WebGL PDF engine** (with a Canvas 2D fallback and gliding citation jumps), a **custom Dock engine** that beat Dockview on drag latency, and a **ProseMirror** migration backed by Lean 4 formal proofs.
 - Ported Anara desktop to **native Rust** (`zgx` + `lector-native`) in a 3-week sprint with a friend, complete with an in-app Design Canvas and a Parity Lab that ran Electron and native side by side to score every pixel difference.
-- Built **Anara Review** on Surface, our own self-learning AI PR reviewer that replaced a $10k/month vendor across the entire org.
 - Packaged up all 6 semesters, 27 courses, and 3,600 files of my [UBB repo](https://cristicretu.github.io/ubb) plus [ubb-schedule](https://ubb-schedule.vercel.app) and the Computer Networks exam app so future students don't have to suffer through the same broken scripts.
-- Rebuilt **cretu.dev** as a meadow where every day since 2021 is a flower drawn in code, found three days to write a local-first Romanian accounting app (`Kerf`) because SAGA makes me sad, shipped [asides](https://github.com/cristicretu/asides) for voice bug reporting, and made a [cs2mac](https://github.com/cristicretu/cs2mac) fork so I could still play Counter-Strike 4:3 stretched on Apple Silicon.
+- Rebuilt **cretu.dev** as a meadow where every day since 2021 is a flower drawn in code, found three days to write a local-first Romanian accounting app (`Kerf`) because SAGA makes me sad, and made a [cs2mac](https://github.com/cristicretu/cs2mac) fork so I could still play Counter-Strike 4:3 stretched on Apple Silicon.
 
 # December: DevFest Cluj, rewriting Diri in Odin, and 2,500 contributions
 
@@ -62,7 +61,7 @@ The premise was simple: no slides about "the future of AI." Every student got on
 
 Then I did the most geohot-coded thing of my entire year: in the middle of December I rewrote [Diri in Odin](https://github.com/cristicretu/diri) (`Diri 2.0`), shipped 18 point releases in 12 days, pushed it to 500 concurrent agents, rebuilt its Computer Use stack (lock-free frame rings, session-owned virtual displays, 3-4.7x faster execution), and built `diri-reflex`, a local Apple Neural Engine + Metal visual-motor sidecar.
 
-And because I clearly cannot sit still over the holidays, I wrapped up the last week of the year shipping `agora` with Mihai, open-sourcing [design-eng-video](https://github.com/cristicretu/design-eng-video) and `rethink-ui`, building a Metal 4 raytraced tactical engine in Odin (`stratum`), and spending December 23-24 writing a Swift + Metal raytraced helmet-cam FPS (`pov`, 232 commits in 48 hours).
+And because I clearly cannot sit still over the holidays, I wrapped up the last week of the year open-sourcing [design-eng-video](https://github.com/cristicretu/design-eng-video) and `rethink-ui`, and spending December 23-24 writing a Swift + Metal raytraced helmet-cam FPS (`pov`, 232 commits in 48 hours).
 
 # The numbers
 
@@ -86,7 +85,7 @@ And because I clearly cannot sit still over the holidays, I wrapped up the last 
       <div class="flex items-baseline gap-6 mb-2">
         <div><span class="text-xl font-semibold text-white">12,500</span> <span class="text-neutral-500 text-xs">contributions</span></div>
         <div><span class="text-xl font-semibold text-white">3,877</span> <span class="text-neutral-500 text-xs">merged PRs</span></div>
-        <div><span class="text-xl font-semibold text-white">98</span> <span class="text-neutral-500 text-xs">diri releases</span></div>
+        <div><span class="text-xl font-semibold text-white">3k</span> <span class="text-neutral-500 text-xs">diri users</span></div>
       </div>
       <div class="text-neutral-400 text-xs">142 (Jan) → 602 (May) → 1,460 (Aug) → 2,015 (Oct) → 2,511 (Dec)</div>
     </div>
@@ -197,11 +196,11 @@ The cost of producing software just dropped off a cliff. Everybody is arguing on
 
 - The job moved up four levels in twelve months. Writer -> reviewer -> loop designer -> system designer. If you're still optimizing your typing speed, you're playing the 2023 game.
 - When code is cheap, taste and verification are the whole moat. A reviewer agent is not a test. A Lean proof or a parity score can't be sweet-talked.
-- Stop asking permission from third-party libraries. If the PDF viewer, the dock, or the $10k/month PR bot is holding you back, you can just write a better one in a week now.
-- Your environment sets your ceiling way more than your willpower does. One month in Madrid and one month in New York did more for my ambition than a hundred podcasts.
+- Stop asking permission from third-party libraries. If the PDF viewer or the dock is holding you back, you can just write a better one in a week now.
+- Your environment sets your ceiling way more than your willpower does. A week in Madrid and a month in New York did more for my ambition than a hundred podcasts.
 - Nobody cares how many commits you had if your actual life is empty.
 
-That last one is the real takeaway from 2026. Off-screen, this was the year I met someone who made me better just by being herself and raised the bar on what I actually want out of life. I'm leaving December genuinely grateful, way less interested in playing it safe, and ready to build a much bigger 2027.
+I'm leaving December genuinely grateful for the people around me, way less interested in playing it safe, and ready to build a much bigger 2027.
 
 ## 2027
 
