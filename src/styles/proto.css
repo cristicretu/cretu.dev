@@ -1,4 +1,4 @@
-@font-face { font-family: 'Inter'; font-weight: 100 900; font-display: swap; src: url('/static/fonts/inter-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 100 900; font-display: swap; src: url('/static/fonts/inter-site.woff2') format('woff2'); }
 :root {
   color-scheme: light dark;
   --bg: light-dark(#fdfdfc, #111110);
@@ -31,11 +31,7 @@ img, video { display: block; max-width: 100%; height: auto; }
 .link { text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color 160ms ease; }
 @media (hover: hover) and (pointer: fine) { .link:hover { text-decoration-color: currentColor; } }
 
-.switch { position: fixed; z-index: 50; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; padding: 3px; border-radius: 99px; background: light-dark(#fff, #1c1c1a); box-shadow: 0 0 0 1px var(--edge), 0 6px 20px rgba(0, 0, 0, 0.08); font-size: 13px; line-height: 20px; color: var(--soft); }
-.switch a { padding: 7px 13px; border-radius: 99px; }
-.switch a[aria-current] { background: var(--hover); color: var(--ink); }
-
-/* An essay as a page, shared by every prototype */
+/* An essay as a page */
 .pg-title { font-size: 34px; line-height: 1.14; font-weight: 600; letter-spacing: -0.028em; text-wrap: balance; }
 /* only the camera version shows it */
 .pg-sum { display: none; }

@@ -1,0 +1,26 @@
+---
+/* A year, one day at a time. Reads as a drawing on its own; run a finger or the mouse along it and it tells you the day. */
+import { days, before, ways, months, moments, facts, hours } from '@/data/year-2026';
+import '@/styles/year.css';
+const year = 2026, N = days.length, H = 100, top = Math.max(...days);
+const last = days.findLastIndex((n) => n > 0) + 1, total = days.reduce((a, b) => a + b, 0);
+const nth = (month: number, day = 1) => (Date.UTC(year, month - 1, day) - Date.UTC(year, 0, 1)) / 864e5;
+const d = `M0 ${H}` + days.slice(0, last).map((n, i) => `V${+(H - (n / top) * H).toFixed(1)}H${i + 1}`).join('') + `V${H}Z`;
+const spans = ways.map((w, k) => { const from = nth(w.month), to = ways[k + 1] ? nth(ways[k + 1].month) : N, end = Math.min(to, last); return { ...w, from, to, rate: Math.round(days.slice(from, end).reduce((a, b) => a + b, 0) / (end - from)) }; });
+const marks = Object.entries(moments).map(([k, text]) => { const [m, day] = k.split('-').map(Number); return [nth(m, day), text] as const; });
+const wide = 8760, rest = `${(total / before).toFixed(1)} times last year`;
+---
+<year-line class="yr" data-year={year} data-days={days.slice(0, last).join(' ')} data-months={JSON.stringify(months)} data-marks={JSON.stringify(marks)}>
+  <div class="yr-read"><span class="yr-when">{year}</span><span class="yr-n"><b>{total.toLocaleString('en-US')}</b> <span>contributions</span></span><span class="yr-what">{rest}</span></div>
+  <div class="yr-plot" role="slider" tabindex="0" aria-label={`${year}, day by day`} aria-valuemin="1" aria-valuemax={last} aria-valuenow={last} aria-valuetext={`${total.toLocaleString('en-US')} contributions, ${rest}`}>
+    <svg viewBox={`0 0 ${N} ${H}`} preserveAspectRatio="none" aria-hidden="true"><path class="yr-dim" d={d} /><path class="yr-ink" d={d} /></svg>
+    <div class="yr-marks" aria-hidden="true">{marks.map(([i]) => <i style={`left:${(((i + 0.5) / N) * 100).toFixed(2)}%`}></i>)}</div>
+    <div class="yr-ways">{spans.map((s) => <div data-from={s.from} style={`flex:${s.to - s.from}`}><span>{s.name}</span><span>{s.rate} a day</span></div>)}</div>
+  </div>
+  <div class="yr-facts">{facts.map((f) => <div><b>{f.n}</b><span>{f.what}</span></div>)}</div>
+  <div class="yr-hours">
+    {hours.map((x) => <div><span>{x.name}</span><span class="yr-bar"><i style={`width:${((x.h / wide) * 100).toFixed(2)}%`}></i><i style={`width:${((x.was / wide) * 100).toFixed(2)}%`}></i><span style={`left:${((Math.max(x.h, x.was) / wide) * 100).toFixed(2)}%`}>{x.says}</span></span></div>)}
+    <p>Out of the 8,760 hours in a year. The thin line is {year - 1}.</p>
+  </div>
+</year-line>
+<script>import '@/scripts/year';</script>

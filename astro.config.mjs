@@ -25,6 +25,17 @@ function rehypeLazyImages() {
   return (tree) => walk(tree);
 }
 
+// Tailwind's typography puts `:not(:where([class~="not-prose"], [class~="not-prose"] *))` on every rule, so each element
+// checks all its ancestors for each of them, and any class change restyles everything below it. Nothing here uses not-prose.
+const plainProse = {
+  name: 'plain-prose',
+  enforce: 'post',
+  generateBundle(_, bundle) {
+    const guard = /:not\(:where\(\[class~=(["']?)not-prose\1\],\s*\[class~=(["']?)not-prose\2\] \*\)\)/g;
+    for (const f of Object.values(bundle)) if (f.type === 'asset' && f.fileName.endsWith('.css')) f.source = String(f.source).replace(guard, '');
+  },
+};
+
 const rehypePrettyCodeOptions = {
   theme: 'poimandres',
   onVisitLine(node) {
@@ -48,9 +59,16 @@ const rehypePrettyCodeOptions = {
 };
 
 export default defineConfig({
+  vite: { plugins: [plainProse] },
   site: 'https://cretu.dev',
-  // Work is on the year floors now; the newest is at the top.
-  redirects: { '/work': '/2026' },
+  redirects: {
+    '/work': '/',
+    '/writing': '/',
+    '/about': '/',
+    '/resources': '/',
+    '/portrait': '/',
+    '/p/5': '/',
+  },
   integrations: [
     tailwind(),
     react(),

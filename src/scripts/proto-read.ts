@@ -5,14 +5,18 @@ export function load(href: string) {
   let p = pages.get(href);
   if (!p) {
     p = fetch(href).then(async (r) => r.ok ? new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('.pg')?.outerHTML ?? null : null).catch(() => null);
+    void p.then((html) => { if (html?.includes('<year-')) void import('./year'); });
     pages.set(href, p);
   }
   return p;
 }
 export const plain = (e: MouseEvent) => !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
 
+/** Back and Forward should move like everything else, unless the browser has already drawn its own (or can't say). */
+export const drawn = (e: PopStateEvent) => (e as { hasUAVisualTransition?: boolean }).hasUAVisualTransition !== false;
+
 /** Calls open/close as essays come and go, and keeps the address bar and back button in step. */
-export function reading(open: (a: HTMLAnchorElement, html: string, how: { instant: boolean }) => void, close: (how: { instant: boolean }) => void) {
+export function reading(open: (a: HTMLAnchorElement, html: string, how: { instant: boolean }) => void, close: (how: { instant: boolean }) => void, moving = false) {
   const find = (slug: string) => document.querySelector<HTMLAnchorElement>(`a[data-essay="${CSS.escape(slug)}"]`);
   let now = '', turn = 0;
   async function to(slug: string, instant: boolean) {
@@ -26,7 +30,7 @@ export function reading(open: (a: HTMLAnchorElement, html: string, how: { instan
   for (const type of ['pointerover', 'touchstart', 'focusin'] as const) document.addEventListener(type, (e) => {
     const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[data-essay]'); if (a) void load(a.href);
   }, { passive: true });
-  addEventListener('popstate', () => void to(location.hash.slice(1), true));
+  addEventListener('popstate', (e) => void to(location.hash.slice(1), !moving || drawn(e)));
   if (location.hash) void to(location.hash.slice(1), true);
   return {
     open(a: HTMLAnchorElement, instant: boolean) { const s = a.dataset.essay!; if (s === now) return; history[now ? 'replaceState' : 'pushState']({ read: 1 }, '', '#' + s); void to(s, instant); },

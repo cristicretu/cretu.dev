@@ -1,9 +1,10 @@
 ---
 /* An essay as it looks in the row. Its pictures wait: small covers first, the rest when you get close. */
 import type { Essay } from '@/data/proto';
+import { opening } from '@/data/tile-text';
 interface Props { e: Essay }
 const { e } = Astro.props;
-const text = (await Astro.slots.render('default')).replace(/<img([^>]*?)\ssrc=/g, '<img$1 data-src=');
+const text = opening(await Astro.slots.render('default'));
 ---
 <div class="pg">
   <h2 class="pg-title">{e.title}</h2>

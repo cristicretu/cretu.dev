@@ -1,51 +1,81 @@
 ---
-import Lift from '@/layouts/Lift.astro';
+/* One camera over everything. Sideways travels, in and out zooms: all of it, the row, one piece.
+   Nothing changes size on its own. */
+import Site from '@/layouts/Site.astro';
+import { row, essays } from '@/data/proto';
+import EssayTile from '@/components/EssayTile.astro';
+import '@/styles/prose.css';
+import tones from '@/data/essay-tones.json';
+import '@/styles/camera.css';
 import { getCollection } from 'astro:content';
-import { floors } from '@/data/floors';
 
-const essays = (await getCollection('writing')).length;
-const rows = floors.filter((f) => f.code !== 'L').map((f) => (f.code === 'W' ? { ...f, has: [`${essays} essays`] } : f));
+const text = Object.fromEntries(await Promise.all((await getCollection('writing')).map(async (p) => [p.slug, (await p.render()).Content])));
+const years = [...new Set(row.map((p) => p.year))].map((year) => ({ year, from: row.findIndex((p) => p.year === year), size: row.filter((p) => p.year === year).length }));
+const small = (src: string) => src.replace('/p/', '/p/s/');
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const works = row.map(({ shot: s, essay: e }) => s ? { title: s.title, slug: slug(s.title), says: s.says, where: [s.company, s.year].filter(Boolean).join(', '), people: s.others, link: s.link ?? '', tone: s.tone, dark: s.dark } : { title: e!.title, cover: e!.cover && small(e!.cover.src), href: e!.href, slug: e!.slug, tone: (tones as Record<string, string | null>)[e!.slug] ?? '', dark: true });
+const pile = ['Design System', 'Surf', 'Math Shorts'].map((t) => row.find((p) => p.shot?.title === t)!.shot!);
+const sheets = ['2024', '2025', 'gradients'].map((s) => essays.find((e) => e.slug === s)!);
 ---
+<Site>
+  <div class="tone"></div>
+  <main class="row" tabindex="-1">
+    <div class="track">
+      <div class="stage">
+        <div class="back"></div>
+        {row.map(({ shot: s, essay: e }, n) => { const Text = e && text[e.slug]; return s ? (
+          <button class="item work" type="button" data-n={n} data-r={s.w / s.h} aria-label={`${s.title}, ${s.year}`}>
+            <span class="pic" data-ground={s.ground} style={`background:${s.tone}`}>
+              <img src={small(s.still)} data-src={s.still} width={s.w} height={s.h} alt="" draggable="false" />
+              {s.clip && <video data-clip={s.clip} width={s.w} height={s.h} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" />}
+            </span>
+            <span class="cap"><span class="med">{s.title}</span><span class="tail soft"><span>{s.year}</span><span class="says">{s.says}</span></span></span>
+          </button>
+        ) : (
+          <div class="item essay" data-n={n}>
+            <div class="leaf" aria-hidden="true" inert><div class="mini"><EssayTile e={e!}><Text /></EssayTile></div></div>
+            <div class="cap" aria-hidden="true"><span class="med">{e!.title}</span><span class="soft">{e!.year}</span></div>
+            <a class="over" href={e!.href} data-essay={e!.slug} draggable="false" aria-label={`${e!.title}, ${e!.year}`}></a>
+          </div>
+        ); })}
+        {years.map(({ year, from }) => <span class="when soft" data-from={from} aria-hidden="true">{year}</span>)}
+        <div class="veil"></div>
+      </div>
+    </div>
+  </main>
 
-<Lift>
-  <h1 class="floor-title">Cristian Crețu. <span>Design engineer at Anara.</span></h1>
-  <p class="lede">i design things and then build them. every year since 2021 has its own floor, with what i made and what was going on.</p>
+  <header class="top">
+    <h1>Cristian Crețu <span class="soft">is a design engineer at <a class="link" href="https://anara.com">Anara</a> and head of taste at <a class="link" href="https://diri.sh">Diri</a>.</span></h1>
+    <p class="kinds" role="group" aria-label="Show">
+      <button type="button" class="kind" data-kind="work" aria-pressed="false"><span class="pile" aria-hidden="true">{pile.map((s, k) => <img src={small(s.still)} alt="" draggable="false" style={`--k:${k - 1}`} />)}</span><span class="word">{row.length - essays.length} projects</span></button>
+      <span class="soft and">and</span>
+      <button type="button" class="kind" data-kind="essay" aria-pressed="false"><span class="pile pages" aria-hidden="true">{sheets.map((e, k) => <span style={`--k:${k - 1}`}><img src={small(e.cover!.src)} alt="" draggable="false" /></span>)}</span><span class="word">{essays.length} essays</span></button>
+    </p>
+  </header>
+  <p class="soft links"><a class="link" href="https://x.com/cristicrtu">X</a><a class="link" href="https://github.com/cristicretu">GitHub</a></p>
 
-  <nav class="directory" aria-label="Directory">
-    {rows.map((f) => (
-      <a href={f.href} data-lights={f.code}>
-        <span class="d-code">{f.code}</span>
-        <span class="d-name">{f.name}</span>
-        <span class="d-has">{f.has.join(', ')}</span>
-      </a>
-    ))}
-  </nav>
-</Lift>
+  <footer class="foot">
+    <div class="strip" role="slider" tabindex="0" aria-label="Browse by year" aria-valuemin="1" aria-valuemax={row.length} aria-valuenow="1">
+      {years.map(({ year, from, size }) => (
+        <div class="year"><div class="ticks">{row.slice(from, from + size).map((p) => <i class:list={['tick', p.shot ? 'tall' : 'low']}></i>)}</div><span class="soft">{year}</span></div>
+      ))}
+    </div>
+  </footer>
+  <span class="hint" aria-hidden="true"></span>
 
-<style>
-  .directory { margin: 48px 0 0 -14px; }
-  .directory a {
-    display: grid;
-    grid-template-columns: 40px 84px 1fr;
-    align-items: baseline;
-    padding: 11px 14px;
-    font-size: 16px;
-    line-height: 1.45;
-    border-radius: 8px;
-  }
-  .d-code { font-weight: 550; font-variant-numeric: tabular-nums; }
-  .d-name { color: var(--notion-faint); font-variant-numeric: tabular-nums; }
-  .d-has { text-wrap: pretty; }
-  @media (hover: hover) and (pointer: fine) {
-    .directory a:hover { background: var(--notion-tint); }
-  }
-  .directory a:active { background: var(--notion-tint-hover); }
-  /* Room to scroll the last rows out from behind the raised panel. */
-  @media (max-width: 899px) { .directory { margin-bottom: 150px; } }
-  @media (max-width: 520px) {
-    .directory { margin-top: 32px; }
-    .directory a { grid-template-columns: 36px 1fr; padding: 9px 14px; }
-    .d-name { display: none; }
-    .directory a[data-lights='A'] .d-has::before { content: 'about: '; color: var(--notion-faint); }
-  }
-</style>
+  <div class="view" role="dialog" aria-modal="true" aria-label="Project" hidden>
+    <div class="about">
+      <h2 class="med" data-title></h2><p class="soft" data-says></p><p class="soft" data-where></p>
+      <p class="soft people" data-people></p>
+      <p><a class="link" data-link>Visit</a></p>
+    </div>
+    <button class="close" type="button">Close</button>
+  </div>
+  <div class="read" role="dialog" aria-modal="true" aria-label="Essay" hidden>
+    <div class="shade"></div>
+    <article class="sheet" tabindex="-1"><div data-text></div></article>
+    <button class="close" type="button">Close</button>
+  </div>
+  <script type="application/json" id="works" set:html={JSON.stringify(works).replace(/</g, '\\u003c')} />
+</Site>
+<script>import '@/scripts/camera';</script>

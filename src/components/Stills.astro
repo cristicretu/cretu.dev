@@ -1,0 +1,15 @@
+---
+/* Favourite stills of a year, in the order they were taken, edge to edge. Press one and it comes up to fill the screen. */
+import stills from '@/data/stills-2026.json';
+import { stillCaptions as says } from '@/data/year-2026';
+import '@/styles/year.css';
+const at = '/static/images/stills/2026/';
+---
+<year-stills class="st">
+  {stills.map((s) => (
+    <button type="button" class="st-i" style={`--r:${(s.w / s.h).toFixed(4)};background:${s.tone}`} data-full={`${at}${s.name}.webp`} data-w={s.w} data-h={s.h} data-says={says[s.name].join('|')} aria-label={says[s.name].filter(Boolean).join(', ')}>
+      <img src={`${at}s/${s.name}.webp`} srcset={`${at}s/${s.name}.webp ${s.sw}w, ${at}${s.name}.webp ${s.w}w`} sizes={`(max-width: 760px) ${s.w > s.h ? 100 : 50}vw, ${s.w > s.h ? 480 : 360}px`} width={s.w} height={s.h} alt="" loading="lazy" decoding="async" draggable="false" />
+    </button>
+  ))}
+</year-stills>
+<script>import '@/scripts/year';</script>

@@ -1,6 +1,6 @@
 /* One camera over everything. `pos` is how far along the row it is, `z` how far in (0 all of it, 1 the row),
    `o` how far one piece is opened. Every place and size on the page follows from those. */
-import { plain, reading } from '@/scripts/proto-read';
+import { drawn, plain, reading } from '@/scripts/proto-read';
 type Work = { title: string; says: string; where: string; people: string[]; link: string; tone: string; dark: boolean; cover?: string | null; href?: string; slug?: string };
 type Spot = { x: number; y: number; k: number };
 type Item = { el: HTMLElement; box: HTMLElement; cap: HTMLElement; tick: HTMLElement; video: HTMLVideoElement | null; n: number; r: number; on: boolean; w: number; h: number; c: number; wall: Spot; x: number; y: number; k: number; a: number; from: Spot & { a: number }; wait: number; shown: boolean; near: boolean; ca: number; ta: number };
@@ -11,10 +11,13 @@ const all = <T extends HTMLElement>(s: string, from: ParentNode = document) => [
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const soft = (t: number) => { t = clamp(t); return t * t * (3 - 2 * t); };
+/** States live in data attributes. Tailwind's typography rules look at the classes of every ancestor, so changing a class up here would restyle all the text below it. */
+const flag = (e: Element, name: string, on = true) => { e.toggleAttribute(`data-${name}`, on); };
+const has = (e: Element, name: string) => e.hasAttribute(`data-${name}`);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 const works: Work[] = JSON.parse($('#works').textContent!);
-const row = $('.row'), track = $('.track'), stage = $('.stage'), veil = $('.veil'), tone = $('.tone'), top = $('.top'), links = $('.links'), foot = $('.foot'), strip = $('.strip'), out = $('.out'), hint = $('.hint'), kinds = $('.kinds');
+const row = $('.row'), track = $('.track'), stage = $('.stage'), veil = $('.veil'), tone = $('.tone'), top = $('.top'), links = $('.links'), foot = $('.foot'), strip = $('.strip'), back = $('.back'), hint = $('.hint'), kinds = $('.kinds');
 const view = $('.view'), read = $('.read'), sheet = $('.sheet');
 const ticks = all('.tick'), whens = all('.when');
 const spot = (): Spot => ({ x: 0, y: 0, k: 1 });
@@ -112,7 +115,7 @@ function draw(now: number) {
   for (const i of items) {
     const half = (i.w * i.k) / 2, seen = (i.on || !!blend) && i.a > 0 && i.x + half > -40 && i.x - half < W + 40;
     if (seen !== i.shown) { i.shown = seen; if (!seen) i.el.style.transform = 'translate3d(-200vw, 0, 0)'; } // parked, not hidden: visibility is inherited, so toggling it restyles a whole essay
-    if (seen !== i.near) { i.near = seen; i.el.classList.toggle('near', seen); } // only what's on screen gets a layer of its own
+    if (seen !== i.near) layer(i, seen);
     if (seen) {
       i.el.style.transform = `translate3d(${(i.x - i.w / 2).toFixed(2)}px, ${(i.y - i.h / 2).toFixed(2)}px, 0) scale(${i.k.toFixed(4)})`;
       i.el.style.opacity = i.a >= 1 ? '' : i.a.toFixed(3);
@@ -125,9 +128,11 @@ function draw(now: number) {
   }
   const w = clamp(1 - Z * 3) * (1 - clamp(O * 4)) * (blend ? 0 : 1);
   if (w !== whenA) { whenA = w; for (const e of whens) e.style.opacity = e.dataset.x ? w.toFixed(3) : '0'; }
-  const gone = O > 0.12 && o.to > 0.1; if (gone !== away) { away = gone; document.body.classList.toggle('away', away); }
+  const gone = O > 0.12 && o.to > 0.1; if (gone !== away) { away = gone; for (const e of [top, links, foot]) flag(e, 'away', away); }
 }
 let whenA = -1;
+/** Only what's on screen gets a layer of its own. Set directly: a class would make the browser recheck the whole essay inside. */
+function layer(i: Item, on: boolean) { i.near = on; i.el.style.willChange = i.cap.style.willChange = on ? 'transform, opacity' : ''; }
 
 /* ---- The loop: runs only while something moves ---- */
 let raf = 0, last = 0, before = 0, wrote = NaN, move: ((dt: number) => boolean) | null = null, vel = 0, lastX = 0;
@@ -155,10 +160,10 @@ function frame(now: number) {
 }
 function rested() {
   vel = 0; u.x = u.v = 0;
-  for (const i of items) if (i.near) { i.near = false; i.el.classList.remove('near'); } // without a layer everything is drawn again at its exact size
+  for (const i of items) if (i.near) layer(i, false); // without a layer everything is drawn again at its exact size
   if (z.to === 1) for (const i of items) if (i.shown) sharpen(i);
   const i = items[lit]; strip.setAttribute('aria-valuenow', String(i.n + 1)); strip.setAttribute('aria-valuetext', name(i));
-  play();
+  play(); if (z.to === 0 && !hush) point();
 }
 const name = (i: Item) => i.cap.querySelector('.med')!.textContent!;
 /** The small pictures are enough from far away; the real ones load once you're near. */
@@ -183,6 +188,13 @@ function coast(v: number) { // friction, and a soft return if you threw it past 
     pos += v * dt; v *= Math.exp(-dt * 2.5); return Math.abs(v) > 12;
   }; wake();
 }
+/** A mouse wheel: each notch moves the goal, and the row follows it in one smooth movement. */
+const roller = spring(0, 13), rolling = (dt: number) => { step(roller, dt); pos = roller.x; return !still(roller, 0.3); };
+function travel(d: number) {
+  if (move !== rolling) { roller.x = roller.to = pos; roller.v = clamp(vel, -5000, 5000); }
+  roller.to = clamp(roller.to + Math.sign(d) * Math.max(48, Math.abs(d) * 1.5), 0, max);
+  if (calm.matches) jump(roller.to); else { move = rolling; wake(); }
+}
 row.addEventListener('scroll', () => { if (Math.abs(row.scrollLeft - wrote) < 1.5 || held || move) return; pos = row.scrollLeft; wrote = NaN; wake(); }, { passive: true });
 
 let held = false, id = -1, px = 0, x0 = 0, off = 0, moved = false;
@@ -195,7 +207,7 @@ function begin(x: number, y: number) { move = null; gesture = { from: o.to ? 2 :
 function zoom(d: number) {
   const g = gesture; if (!g) return; g.d = clamp(d, g.from === 0 ? -0.08 : -1, g.from === 2 ? 0.06 : 1);
   if (g.from === 0) { const k = g.d; z.to = k; z.w = 30; z.d = 1; }
-  else if (g.from === 2) { o.to = 1 + g.d; o.w = 30; o.d = 1; view.classList.toggle('on', g.d > -0.05); }
+  else if (g.from === 2) { o.to = 1 + g.d; o.w = 30; o.d = 1; flag(view, 'on', g.d > -0.05); }
   else if (g.d <= 0) { z.to = 1 + g.d; z.w = 30; z.d = 1; if (open >= 0) { o.to = 0; } }
   else { z.to = 1; if (open !== g.n) show(g.n); o.to = g.d; o.w = 30; o.d = 1; }
   wake();
@@ -203,23 +215,43 @@ function zoom(d: number) {
 function finish() {
   const g = gesture; gesture = null; if (!g) return;
   const go = Math.abs(g.d) > 0.1 ? Math.sign(g.d) : 0;
-  if (g.from === 2) { if (go < 0) close(); else { send(o, 1, 12, 0.88); view.classList.add('on'); } }
+  if (g.from === 2) { if (go < 0) close(); else { send(o, 1, 12, 0.88); flag(view, 'on'); } }
   else if (g.from === 1 && go > 0) { if (items[g.n].r) enter(g.n); else book.open($<HTMLAnchorElement>('.over', items[g.n].el), false); }
   else { if (open >= 0) send(o, 0, 12, 0.9); level(g.from === 0 ? (go > 0 ? 1 : 0) : go < 0 ? 0 : 1); }
 }
 function level(to: 0 | 1, now = false) {
-  send(z, to, to ? 9.5 : 10.5, 0.9, now); row.classList.toggle('wall', !to); row.classList.toggle('free', !to);
-  row.style.overflowX = to ? '' : 'hidden'; out.textContent = to ? 'Zoom out' : 'Zoom in'; hint.classList.remove('on');
+  send(z, to, to ? 9.5 : 10.5, 0.9, now); flag(row, 'wall', !to);
+  row.style.overflowX = to ? '' : 'hidden'; hint.classList.remove('on');
 }
-out.addEventListener('click', () => { if (z.to === 0) jump(pos); level(z.to ? 0 : 1); });
+/** Empty space zooms out, and from the wall back in to what's nearest. A press that only cut the intro short does nothing more. */
+let early = false;
+back.addEventListener('click', (e) => { if (early || o.to) return; if (z.to === 0) jump(e.detail ? posFor(at(e.clientX, e.clientY)) : pos); level(z.to ? 0 : 1); });
 
+/** A wheel with notches, or a trackpad? Told once, by how a movement starts: wheels count in lines, in steps of 120,
+    or (on a Mac) in fractions of a line that a trackpad never sends. */
+let notched = false, rolled = -1e4;
+function wheeled(e: WheelEvent) {
+  const line = e.deltaY * 1638.4, w = (e as { wheelDeltaY?: number }).wheelDeltaY ?? 0, scaled = (w * devicePixelRatio) / 120; // Windows shrinks the step with the display's scaling
+  return !!e.deltaMode || (!e.deltaX && ((!!w && w % 120 === 0) || (!!w && Math.abs(w + 3 * e.deltaY) > 1 && Math.abs(scaled - Math.round(scaled)) < 0.02) || ((e.deltaY * 8) % 1 !== 0 && Math.abs(line - Math.round(line)) < 0.01)));
+}
 addEventListener('wheel', (e) => {
+  if (e.timeStamp - rolled > 250) notched = wheeled(e); rolled = e.timeStamp;
   if (essay && o.to) { readWheel(e); return; }
   const pinch = e.ctrlKey, up = pinch || Math.abs(e.deltaY) > Math.abs(e.deltaX), unit = e.deltaMode ? 32 : 1; skip();
   if (up || o.to || z.to === 0) e.preventDefault();
-  if (!up) { if (z.to === 1 && !o.to) move = null; return; }
-  clearTimeout(quiet); quiet = window.setTimeout(calmed, 120);
-  if (locked) return;
+  if (!up) {
+    if (z.to !== 1 || o.to) return;
+    move = null; if (!row.contains(e.target as Node)) { e.preventDefault(); jump(pos + e.deltaX * unit); } // over the strip or the sentence
+    return;
+  }
+  clearTimeout(quiet); quiet = window.setTimeout(calmed, notched ? 260 : 120);
+  if (locked || pid >= 0 || held) return;
+  if (notched && !pinch) { // a wheel can't go sideways, so it travels; from the wall it goes in, and it puts an open project back
+    if (o.to) { tug = true; pull.tx = pull.vx = pull.vy = 0; pull.ty = -Math.sign(e.deltaY) * 150; flag(view, 'now', false); toss(); }
+    else if (z.to === 1) travel(e.deltaY * unit);
+    else if (e.deltaY > 0) { begin(e.clientX, e.clientY); gesture = null; level(1); locked = true; }
+    return;
+  }
   if (o.to && !pinch && !gesture) { swipe(e.deltaY * unit, 130); return; }
   if (!gesture) begin(e.clientX, e.clientY);
   zoom(gesture!.d + ((pinch ? -e.deltaY * 3.6 : e.deltaY) * unit) / 420);
@@ -229,15 +261,17 @@ addEventListener('wheel', (e) => {
 /* Mouse: grab and throw. Fingers: sideways is the browser's own scrolling, up and down or a pinch zooms. */
 const fingers = new Map<number, { x: number; y: number }>(); let span = 0, start = { x: 0, y: 0 }, up = false;
 const apart = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+let down = false, downX = 0, downY = 0;
 row.addEventListener('pointerdown', (e) => {
-  skip(); moved = false;
+  early = !!hush; skip(); moved = false;
   if (e.pointerType !== 'mouse') {
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); move = null;
     if (fingers.size === 1) { start = { x: e.clientX, y: e.clientY }; up = false; }
     if (fingers.size === 2) { span = apart(); const [a, b] = [...fingers.values()]; if (!gesture) begin((a.x + b.x) / 2, (a.y + b.y) / 2); up = false; }
     return;
   }
-  if (e.button || id >= 0 || z.to !== 1 || o.to) return;
+  if (e.button || e.ctrlKey) return; down = true; downX = e.clientX; downY = e.clientY;
+  if (id >= 0 || z.to !== 1 || o.to) return;
   id = e.pointerId; px = lastX = x0 = e.clientX; if (move) { move = null; moved = Math.abs(vel) > 60; }
   grip = at(e.clientX, mid); off = (x0 - grip.x) / q;
 });
@@ -253,15 +287,18 @@ addEventListener('pointermove', (e) => {
     }
     return;
   }
+  if (down && !(e.buttons & 1)) { release(e); return; } // the button came up somewhere we couldn't see
+  if (down && Math.hypot(e.clientX - downX, e.clientY - downY) > 5) moved = true; // a drag is never a click, whichever way it goes
   if (e.pointerId !== id || !grip) return;
-  if (!held) { if (Math.abs(e.clientX - x0) < 4) return; held = moved = true; row.setPointerCapture(id); row.classList.add('held'); lastX = px; }
+  if (!held) { if (Math.abs(e.clientX - x0) < 4) return; held = moved = true; row.setPointerCapture(id); flag(row, 'held'); lastX = px; }
   px = e.clientX; wake();
 });
 function release(e: PointerEvent) {
   if (fingers.delete(e.pointerId)) { if (!fingers.size || !up) { if (gesture) finish(); up = false; } return; }
+  if (e.pointerType !== 'touch') down = false;
   if (e.pointerId !== id) return;
   id = -1; if (!held) return;
-  held = false; row.classList.remove('held');
+  held = false; flag(row, 'held', false);
   coast(clamp(Math.abs(vel) < 60 ? 0 : vel * 1.15, -9000, 9000));
 }
 addEventListener('pointerup', release); addEventListener('pointercancel', release);
@@ -275,9 +312,10 @@ function along(x: number) {
   if (x <= places[list[0].n]) return 0; if (x >= places[list[list.length - 1].n]) return max;
   const k = list.findIndex((i) => places[i.n] >= x), a = list[k - 1], b = list[k]; return clamp(pad + mix(a.c, b.c, (x - places[a.n]) / (places[b.n] - places[a.n])) - W / 2, 0, max);
 }
-strip.addEventListener('pointerdown', (e) => { skip(); if (sid >= 0 || e.button) return; sid = e.pointerId; strip.setPointerCapture(sid); spots(); sx = e.clientX; slid = false; hint.classList.remove('on'); if (z.to === 0) { jump(along(e.clientX)); level(1); } });
+strip.addEventListener('pointerdown', (e) => { skip(); if (sid >= 0 || e.button || e.ctrlKey) return; sid = e.pointerId; strip.setPointerCapture(sid); spots(); sx = e.clientX; slid = false; hint.classList.remove('on'); if (z.to === 0) { jump(along(e.clientX)); level(1); } });
 strip.addEventListener('pointermove', (e) => {
   if (e.pointerId === sid) {
+    if (e.pointerType === 'mouse' && !(e.buttons & 1)) { lift(e); return; }
     if (!slid && Math.abs(e.clientX - sx) < 4) return;
     goal = along(e.clientX);
     if (!slid) { slid = true; move = (dt) => { pos += (goal - pos) * (1 - Math.exp(-dt / 0.07)); return sid >= 0 || Math.abs(goal - pos) > 0.4; }; }
@@ -288,7 +326,17 @@ const lift = (e: PointerEvent) => { if (e.pointerId !== sid) return; sid = -1; i
 strip.addEventListener('pointerup', lift); strip.addEventListener('pointercancel', lift);
 strip.addEventListener('pointerleave', () => hint.classList.remove('on'));
 function tell(i: Item, x: number, y: number) { const t = name(i); if (hint.textContent !== t) hint.textContent = t; const half = hint.offsetWidth / 2; hint.style.transform = `translate(${clamp(x, half + 8, W - half - 8)}px, ${y}px) translateX(-50%)`; hint.classList.add('on'); }
-stage.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || z.to || z.x > 0.05) return; const el = (e.target as Element).closest<HTMLElement>('.item'); if (el) { const i = items[Number(el.dataset.n)]; tell(i, i.x, i.y + (i.h * i.k) / 2 + 10); } else hint.classList.remove('on'); });
+/* On the wall the pointer names what it's on, also when the wall arrives under a mouse that isn't moving. */
+let mouse: { x: number; y: number } | null = null;
+addEventListener('pointermove', (e) => { mouse = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null; }, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { mouse = null; });
+function point() {
+  if (!mouse || z.to || z.x > 0.05 || o.to) return;
+  const el = document.elementFromPoint(mouse.x, mouse.y)?.closest<HTMLElement>('.item');
+  if (el) { const i = items[Number(el.dataset.n)]; tell(i, i.x, i.y + (i.h * i.k) / 2 + 10); } else hint.classList.remove('on');
+}
+stage.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') { mouse = { x: e.clientX, y: e.clientY }; point(); } });
+stage.addEventListener('dragstart', (e) => e.preventDefault());
 stage.addEventListener('pointerleave', () => hint.classList.remove('on'));
 
 /* ---- The sentence: press a kind to see only those, press it again for everything ---- */
@@ -319,8 +367,8 @@ function place(i: Item) {
 }
 function show(n: number) { // everything about it but the move
   const w = works[n]!;
-  if (open >= 0) items[open].el.classList.remove('front', 'out');
-  open = n; items[n].el.classList.add('front'); hint.classList.remove('on'); place(items[n]); scrolled = false;
+  if (open >= 0) { flag(items[open].el, 'front', false); flag(items[open].el, 'out', false); }
+  open = n; flag(items[n].el, 'front'); hint.classList.remove('on'); place(items[n]); scrolled = false;
   tone.style.background = w.tone || 'light-dark(#d9d9d5, #2b2b28)'; view.style.colorScheme = $('.close', read).style.colorScheme = w.tone ? (w.dark ? 'dark' : 'light') : '';
   if (!items[n].r) return;
   sharpen(items[n]);
@@ -328,57 +376,89 @@ function show(n: number) { // everything about it but the move
   $('[data-people]').replaceChildren(...w.people.map((p) => Object.assign(document.createElement('span'), { textContent: p })));
   const a = $<HTMLAnchorElement>('[data-link]'); a.href = w.link; a.parentElement!.hidden = !w.link;
 }
-const aside = (on: boolean) => { for (const e of [stage, top, links, foot]) e.inert = on; };
+/* An open project has its own address, so it can be shared and Back closes it. */
+let leaving = false;
+function address(n: number) {
+  const s = `#${works[n].slug}`; if (location.hash === s || leaving) return;
+  if (location.hash) history.replaceState(history.state, '', s); else history.pushState({ card: 1 }, '', s);
+}
+function unaddress() {
+  if (leaving) return;
+  if (history.state?.card) { leaving = true; history.back(); } else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+}
+const project = () => { const s = location.hash.slice(1); return s ? items.findIndex((i) => i.r && works[i.n].slug === s) : -1; };
+addEventListener('popstate', (e) => {
+  if (leaving) { leaving = false; if (open >= 0 && !essay && o.to) address(open); return; } // our own step back
+  const n = project(), now = drawn(e); if (essay) return;
+  if (n < 0) { if (open >= 0 && o.to) close(now, true); }
+  else if (open !== n || !o.to) { if (!items[n].on) $(`.kind[data-kind="${only}"]`).click(); if (z.to === 1 && hidden(items[n])) jump(posFor(items[n])); enter(n, now); }
+});
+const hidden = (i: Item) => i.x + i.w / 2 < 0 || i.x - i.w / 2 > W;
+/* While something is open the rest is out of reach. `inert` on the stage would restyle every essay in it, so the stage is hidden
+   from screen readers and hands back any focus that strays into it; the open card already covers it for the pointer. */
+const aside = (on: boolean) => { for (const e of [top, links, foot]) e.inert = on; if (on) stage.setAttribute('aria-hidden', 'true'); else stage.removeAttribute('aria-hidden'); };
+document.addEventListener('focusin', (e) => { if (o.to && stage.ariaHidden === 'true' && stage.contains(e.target as Node)) $('.close', essay ? read : view).focus({ preventScroll: true }); });
+/** Focus follows what opened or closed, without a ring: nobody moved it by hand. The next Tab or arrow shows it. */
+function hand(el: HTMLElement) { el.style.outline = 'none'; el.addEventListener('blur', () => { el.style.outline = ''; }, { once: true }); el.focus({ preventScroll: true }); }
 function enter(n: number, now = false) {
   if (open >= 0 && open !== n) { if (o.x > 0.2 && !now) return; o.x = o.v = 0; }
   move = null; tug = false; if (open !== n) show(n);
-  view.classList.toggle('now', now); view.hidden = false; void view.offsetWidth; view.classList.add('on'); view.style.pointerEvents = '';
-  aside(true); send(o, 1, 12, 0.88, now); play(); $('.close', view).focus({ preventScroll: true });
+  flag(view, 'now', now); view.hidden = false; void view.offsetWidth; flag(view, 'on'); view.style.pointerEvents = '';
+  aside(true); send(o, 1, 12, 0.88, now); address(n); play(); hand($('.close', view));
 }
-function close(now = false) {
+function close(now = false, back = false) {
   if (open < 0 || view.hidden) return;
-  view.classList.toggle('now', now); view.classList.remove('on', 'held'); view.style.pointerEvents = 'none'; aside(false); tug = false;
+  if (!back) unaddress();
+  flag(view, 'now', now); flag(view, 'on', false); flag(view, 'held', false); view.style.pointerEvents = 'none'; aside(false); tug = false;
   if (z.to === 1 && (items[open].x < -1e5)) jump(posFor(items[open]));
-  items[open].el.focus({ preventScroll: true }); send(o, 0, 11.5, 0.9, now); if (now) pull.x = pull.y = 0;
+  hand(items[open].el); send(o, 0, 11.5, 0.9, now); if (now) pull.x = pull.y = 0;
 }
 let landed = -1e4;
 function shut() {
   landed = performance.now();
   shy.x = shy.to = shy.v = 0;
   if (essay) { essay = false; read.hidden = true; sheet.style.transform = sheet.style.clipPath = sheet.style.opacity = ''; }
-  items[open].el.classList.remove('front', 'out'); open = -1; view.hidden = true; tone.style.opacity = '0'; }
+  flag(items[open].el, 'front', false); flag(items[open].el, 'out', false); open = -1; view.hidden = true; tone.style.opacity = '0'; }
+/* A double click counts as one: the second half mustn't undo the first. */
+let tap = { x: 0, y: 0, t: -1e4 };
+const again = (e: MouseEvent) => e.timeStamp - tap.t < 400 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 6;
+stage.addEventListener('click', (e) => { if (e.detail > 1) { e.preventDefault(); e.stopImmediatePropagation(); } else if (e.detail) tap = { x: e.clientX, y: e.clientY, t: e.timeStamp }; }, true);
+read.addEventListener('mousedown', (e) => { if (again(e)) e.preventDefault(); }); // or it would select a word
 stage.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('.work'); if (b) enter(Number(b.dataset.n)); });
 $('.close', view).addEventListener('click', (e) => { e.stopPropagation(); close(); });
 
 /* Pull the open picture anywhere to put it back; a quick flick is enough, and so is a click. */
 let pid = -1, dx0 = 0, dy0 = 0, t0 = 0, lx = 0, ly = 0, lt = 0;
 view.addEventListener('pointerdown', (e) => {
-  if ((e.target as Element).closest('.about, .close') || e.button) return;
+  if ((e.target as Element).closest('.about, .close') || e.button || e.ctrlKey || again(e)) return;
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (fingers.size === 2) { span = apart(); pid = -1; pull.vx = pull.vy = 0; view.classList.remove('held'); begin(W / 2, H / 2); return; }
+  if (fingers.size === 2) { span = apart(); pid = -1; pull.vx = pull.vy = 0; flag(view, 'held', false); begin(W / 2, H / 2); return; }
   pid = e.pointerId; view.setPointerCapture(pid); dx0 = lx = e.clientX; dy0 = ly = e.clientY; t0 = lt = e.timeStamp; pull.vx = pull.vy = 0;
 });
 view.addEventListener('pointermove', (e) => {
-  if (e.pointerId !== pid) return;
-  const dx = e.clientX - dx0, dy = e.clientY - dy0, far = Math.hypot(dx, dy); if (far < 4 && !view.classList.contains('held')) return;
-  view.classList.remove('now'); view.classList.add('held'); view.classList.toggle('on', far < 60);
+  if (e.pointerId !== pid) return; if (e.pointerType === 'mouse' && !(e.buttons & 1)) { drop(e); return; }
+  const dx = e.clientX - dx0, dy = e.clientY - dy0, far = Math.hypot(dx, dy); if (far < 4 && !has(view, 'held')) return;
+  flag(view, 'now', false); flag(view, 'held'); flag(view, 'on', far < 60);
   const dt = Math.max(1, e.timeStamp - lt); pull.vx = mix(pull.vx, ((e.clientX - lx) / dt) * 1000, 0.5); pull.vy = mix(pull.vy, ((e.clientY - ly) / dt) * 1000, 0.5); lx = e.clientX; ly = e.clientY; lt = e.timeStamp;
   pull.x = dx; pull.y = dy; lean(dy, dx);
 });
 const drop = (e: PointerEvent) => {
   if (e.pointerId !== pid) return; pid = -1; fingers.delete(e.pointerId);
-  const far = Math.hypot(pull.x, pull.y), was = view.classList.contains('held'); view.classList.remove('held');
+  const far = Math.hypot(pull.x, pull.y), was = has(view, 'held'); flag(view, 'held', false);
   if (e.type === 'pointerup' && !was) return close();
   if (e.type === 'pointerup' && (far > 110 || far / Math.max(1, e.timeStamp - t0) > 0.3)) return toss();
   unlean();
 };
 view.addEventListener('pointerup', drop); view.addEventListener('pointercancel', drop);
+/* A menu or another window takes the mouse without telling: let go of whatever it held. */
+function loose() { const e = (pointerId: number) => ({ pointerId, type: 'pointercancel', pointerType: 'mouse' }) as PointerEvent; if (id >= 0) release(e(id)); if (pid >= 0) drop(e(pid)); if (sid >= 0) lift(e(sid)); down = false; }
+addEventListener('blur', loose); addEventListener('contextmenu', (e) => { if ((e as PointerEvent).pointerType !== 'touch' && !fingers.size) loose(); });
 
 /* ---- Swiping an open card away: it follows your fingers, leaves in the direction you swiped, and lands back in its place ---- */
 let tug = false, finger = false;
-function lean(y: number, x = 0) { send(shy, Math.min(1, Math.hypot(x, y) / 360), 30, 1); (essay ? read : view).classList.toggle('on', Math.hypot(x, y) < 60); wake(); }
+function lean(y: number, x = 0) { send(shy, Math.min(1, Math.hypot(x, y) / 360), 30, 1); flag(essay ? read : view, 'on', Math.hypot(x, y) < 60); wake(); }
 function swipe(d: number, enough: number) { // two fingers on a trackpad, or a wheel
-  if (!tug) { tug = true; pull.tx = pull.ty = 0; } (essay ? read : view).classList.remove('now');
+  if (!tug) { tug = true; pull.tx = pull.ty = 0; } flag(essay ? read : view, 'now', false);
   pull.ty -= d; lean(pull.ty); if (Math.abs(pull.ty) > enough) toss();
 }
 /** Lets go of the card with at least a good push, in the direction it was going. */
@@ -389,7 +469,7 @@ function toss() {
   pull.vx = x * go; pull.vy = y * go; pull.w = 8.6; pull.d = 0.92; tug = finger = false; send(shy, 0, 10, 1);
   if (essay) book.close(false); else close();
 }
-function unlean() { send(shy, 0, 12, 0.9); tug = finger = false; pull.w = 12; pull.d = 0.88; send(o, 1, 12, 0.88); (essay ? read : view).classList.add('on'); }
+function unlean() { send(shy, 0, 12, 0.9); tug = finger = false; pull.w = 12; pull.d = 0.88; send(o, 1, 12, 0.88); flag(essay ? read : view, 'on'); }
 function calmed() {
   if (locked && (Math.abs(o.x - o.to) > 0.03 || performance.now() - landed < 300)) { quiet = window.setTimeout(calmed, 80); return; } // still opening or on its way home: the tail of a swipe mustn't undo it
   locked = false; if (tug) { if (Math.abs(pull.ty) > 60) toss(); else unlean(); } else if (gesture) { finish(); locked = true; quiet = window.setTimeout(calmed, 80); } }
@@ -408,21 +488,25 @@ const book = reading((a, html, { instant }) => {
   skip(); move = null; gesture = null; tug = finger = false;
   if (open >= 0 && open !== n && !turning) { o.x = o.v = 0; }
   if (instant && !turning) level(1, true);
-  if (instant || turning) jump(posFor(items[n]));
+  if (instant || turning || (z.to === 1 && hidden(items[n]))) jump(posFor(items[n]));
   text.innerHTML = html; following(n); essay = true; if (open !== n) show(n); else place(items[n]);
-  read.classList.toggle('now', instant); read.hidden = false; sheet.scrollTop = 0; scrolled = false; read.style.pointerEvents = ''; void read.offsetWidth; read.classList.add('on');
-  items[n].el.classList.add('out'); aside(true); send(o, 1, 12, 0.9, instant); play(); sheet.focus({ preventScroll: true });
+  flag(read, 'now', instant); read.hidden = false; sheet.scrollTop = 0; scrolled = false; read.style.pointerEvents = ''; void read.offsetWidth; flag(read, 'on');
+  flag(items[n].el, 'out'); send(o, 1, 12, 0.9, instant); play(); sheet.focus({ preventScroll: true }); aside(true);
   if (turning && !instant && !calm.matches) text.animate([{ opacity: 0, transform: 'translateY(28px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
 }, ({ instant }) => {
   if (open < 0) return;
-  read.classList.toggle('now', instant); read.classList.remove('on'); read.style.pointerEvents = 'none'; aside(false); tug = finger = false;
-  scrolled = sheet.scrollTop > 2; if (scrolled) items[open].el.classList.remove('out'); // read a while: it dissolves into its first page as it lands
-  $('.over', items[open].el).focus({ preventScroll: true }); send(o, 0, 11.5, 0.9, instant); if (instant) pull.x = pull.y = pull.vx = pull.vy = 0;
-});
+  flag(read, 'now', instant); flag(read, 'on', false); read.style.pointerEvents = 'none'; aside(false); tug = finger = false;
+  scrolled = sheet.scrollTop > 2; if (scrolled) flag(items[open].el, 'out', false); // read a while: it dissolves into its first page as it lands
+  hand($('.over', items[open].el)); send(o, 0, 11.5, 0.9, instant); if (instant) pull.x = pull.y = pull.vx = pull.vy = 0;
+}, true);
 stage.addEventListener('click', (e) => { const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-essay]'); if (a && plain(e)) { e.preventDefault(); book.open(a, false); } });
+text.addEventListener('click', (e) => { // a link to a heading or a footnote stays on this page
+  const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]'), to = a && text.querySelector<HTMLElement>(`[id="${CSS.escape(decodeURIComponent(a.hash.slice(1)))}"]`);
+  if (a && plain(e)) { e.preventDefault(); if (to) sheet.scrollTo({ top: sheet.scrollTop + to.getBoundingClientRect().top - sheet.getBoundingClientRect().top - 40, behavior: calm.matches ? 'auto' : 'smooth' }); }
+});
 text.addEventListener('click', (e) => { const m = (e.target as Element).closest<HTMLAnchorElement>('.more'); if (m && plain(e)) { e.preventDefault(); book.open($<HTMLAnchorElement>(`.over[data-essay="${m.dataset.essay}"]`), false); } });
 $('.close', read).addEventListener('click', () => book.close(false));
-$('.shade', read).addEventListener('click', () => book.close(false));
+$('.shade', read).addEventListener('click', (e) => { if (!again(e)) book.close(false); });
 
 /* Inside an essay, swiping scrolls. Only a swipe that starts after the page has been still at its very top or end takes it away,
    so flicking up fast, again and again, just stops at the top. */
@@ -432,19 +516,30 @@ sheet.addEventListener('scroll', stir, { passive: true });
 const ends = () => performance.now() - stirred < 450 ? { top: false, end: false } : ({ top: sheet.scrollTop <= 1, end: sheet.scrollTop + sheet.clientHeight >= sheet.scrollHeight - 2 });
 let edge = { top: false, end: false }, stream = 0;
 function readWheel(e: WheelEvent) {
-  if (!stream) edge = ends(); clearTimeout(stream); stream = window.setTimeout(() => { stream = 0; }, 140); stir();
+  if (!stream) edge = ends(); clearTimeout(stream); stream = window.setTimeout(() => { stream = 0; }, notched ? 320 : 140); stir();
   const y = e.deltaY * (e.deltaMode ? 32 : 1);
   if (e.ctrlKey) { e.preventDefault(); if (y > 0) { edge.top = true; } else return; }
   if (tug || locked || (y < 0 && edge.top && !e.ctrlKey) || (y > 0 && edge.end) || e.ctrlKey) {
-    e.preventDefault(); clearTimeout(quiet); quiet = window.setTimeout(calmed, 120); if (!locked) swipe(e.ctrlKey ? -y * 3 : y, 150);
-  }
+    e.preventDefault(); clearTimeout(quiet); quiet = window.setTimeout(calmed, notched ? 320 : 120);
+    if (locked) return; if (notched && !e.ctrlKey) swipe(Math.sign(y) * 50, 90); else swipe(e.ctrlKey ? -y * 3 : y, 150); // one notch only leans, two let go
+  } else if (!sheet.contains(e.target as Node)) { e.preventDefault(); if (notched && !calm.matches) turn(y); else sheet.scrollTop += y; } // beside the page scrolls it too
+}
+let turnTo = 0, turnAt = 0, turnRaf = 0;
+function turn(d: number) {
+  if (!turnRaf) turnAt = turnTo = sheet.scrollTop;
+  turnTo = clamp(turnTo + d, 0, sheet.scrollHeight - sheet.clientHeight); if (turnRaf) return;
+  let t = performance.now(); const go = (now: number) => {
+    turnRaf = 0; if (Math.abs(sheet.scrollTop - turnAt) > 2 || !o.to) return; // something else is scrolling it now
+    turnAt += (turnTo - turnAt) * (1 - Math.exp(-Math.max(1, now - t) / 60)); t = now; if (Math.abs(turnTo - turnAt) < 0.5) turnAt = turnTo;
+    sheet.scrollTop = turnAt; if (turnAt !== turnTo) turnRaf = requestAnimationFrame(go);
+  }; turnRaf = requestAnimationFrame(go);
 }
 let ty = 0, tx = 0, tt = 0, sure = false;
 sheet.addEventListener('touchstart', (e) => { if (e.touches.length > 1) return; const t = e.touches[0]; tx = lx = t.clientX; ty = ly = t.clientY; tt = lt = e.timeStamp; edge = ends(); sure = false; pull.vx = pull.vy = 0; }, { passive: true });
 sheet.addEventListener('touchmove', (e) => {
   if (!o.to || e.touches.length > 1) return; const t = e.touches[0], dx = t.clientX - tx, dy = t.clientY - ty;
   if (!sure && (dx || dy)) { sure = true; finger = Math.abs(dy) > Math.abs(dx) && ((dy > 0 && edge.top) || (dy < 0 && edge.end)); }
-  if (!finger) return; if (e.cancelable) e.preventDefault(); read.classList.remove('now');
+  if (!finger) return; if (e.cancelable) e.preventDefault(); flag(read, 'now', false);
   const dt = Math.max(1, e.timeStamp - lt); pull.vx = mix(pull.vx, ((t.clientX - lx) / dt) * 1000, 0.5); pull.vy = mix(pull.vy, ((t.clientY - ly) / dt) * 1000, 0.5); lx = t.clientX; ly = t.clientY; lt = e.timeStamp;
   pull.x = dx * 0.6; pull.y = dy; lean(dy, dx * 0.6);
 }, { passive: false });
@@ -453,7 +548,7 @@ sheet.addEventListener('touchend', letgo); sheet.addEventListener('touchcancel',
 
 /* ---- Keyboard: arrows go straight there; opening, closing and zooming move like they do by hand ---- */
 const nextTo = (n: number, d: number) => { const k = list.findIndex((i) => i.n === n); return list[clamp(k + d, 0, list.length - 1)].n; };
-function visit(n: number) { const i = items[n]; if (z.to === 1) jump(posFor(i)); (i.r ? i.el : $('.over', i.el)).focus({ preventScroll: true }); }
+function visit(n: number) { const i = items[n]; if (z.to === 1) jump(posFor(i)); const e = i.r ? i.el : $('.over', i.el); e.style.outline = ''; e.focus({ preventScroll: true }); }
 let cur = -1;
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; skip();
@@ -462,7 +557,7 @@ addEventListener('keydown', (e) => {
   const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
   if (o.to === 1 && open >= 0) {
     let n = open; if (!d) return; do { const m = nextTo(n, d); if (m === n) return; n = m; } while (!items[n].r);
-    e.preventDefault(); if (z.to === 1) jump(posFor(items[n])); view.classList.add('now'); show(n); wake(); return;
+    e.preventDefault(); if (z.to === 1) jump(posFor(items[n])); flag(view, 'now'); show(n); address(n); wake(); return;
   }
   const f = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('.item'); cur = f ? Number(f.dataset.n) : -1;
   const n = d ? (cur < 0 ? (d > 0 && pos < 1 ? list[0].n : nextTo(lit, d)) : nextTo(cur, d)) : e.key === 'Home' ? list[0].n : e.key === 'End' ? list[list.length - 1].n : -1;
@@ -477,4 +572,5 @@ addEventListener('resize', () => { const i = items[open >= 0 ? open : lit], star
 measure(); pos = Math.min(row.scrollLeft, max); wrote = row.scrollLeft;
 if (!location.hash && pos < 2 && !calm.matches && !sessionStorage.getItem('been')) { level(0, true); hush = window.setTimeout(() => { hush = 0; level(1); z.w = 6.2; z.d = 1; }, 750); }
 try { sessionStorage.setItem('been', '1'); } catch { /* private mode */ }
+if (project() >= 0) { jump(posFor(items[project()])); enter(project(), true); }
 stage.classList.add('ready'); veil.hidden = false; wake();
