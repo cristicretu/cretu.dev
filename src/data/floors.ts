@@ -13,7 +13,7 @@ export type Floor = {
 export const YEARS = [2026, 2025, 2024, 2023, 2022, 2021] as const;
 
 const up: Record<number, string[]> = {
-  2026: ['diri', 'penflow', 'anara for ios'],
+  2026: ['diri', 'anara for ios', 'pathfinder', 'penflow'],
   2025: ['anara agents', 'hive', 'family drawer', 'optima'],
   2024: ['deta surf', 'math book'],
   2023: ['the eyeballing game', 'driving map', 'beacon', 'stacks'],
