@@ -21,7 +21,8 @@ const row = $('.row'), track = $('.track'), stage = $('.stage'), veil = $('.veil
 const view = $('.view'), read = $('.read'), sheet = $('.sheet');
 const ticks = all('.tick'), whens = all('.when');
 const spot = (): Spot => ({ x: 0, y: 0, k: 1 });
-const items: Item[] = all('.item').map((el, n) => ({ el, n, box: $('.pic, .leaf', el), cap: el.querySelector<HTMLElement>(':scope > .cap')!, tick: ticks[n], video: el.querySelector('video'), r: Number(el.dataset.r ?? 0), on: true, w: 0, h: 0, c: 0, wall: spot(), x: 0, y: 0, k: 1, a: 1, from: { ...spot(), a: 1 }, wait: 0, shown: true, near: false, ca: -1, ta: -1 }));
+let only = kinds.dataset.only || '';
+const items: Item[] = all('.item').map((el, n) => { const r = Number(el.dataset.r ?? 0); return { el, n, box: $('.pic, .leaf', el), cap: el.querySelector<HTMLElement>(':scope > .cap')!, tick: ticks[n], video: el.querySelector('video'), r, on: !only || (only === 'work') === !!r, w: 0, h: 0, c: 0, wall: spot(), x: 0, y: 0, k: 1, a: 1, from: { ...spot(), a: 1 }, wait: 0, shown: true, near: false, ca: -1, ta: -1 }; });
 
 /* ---- Measuring ---- */
 let list = items, W = 0, H = 0, small = false, pad = 56, gap = 40, max = 0, mid = 0, pitch = 500, pos = 0;
@@ -340,12 +341,12 @@ stage.addEventListener('dragstart', (e) => e.preventDefault());
 stage.addEventListener('pointerleave', () => hint.classList.remove('on'));
 
 /* ---- The sentence: press a kind to see only those, press it again for everything ---- */
-let only = '';
 for (const b of all('.kind')) {
   b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !only) stage.dataset.show = b.dataset.kind; });
   b.addEventListener('pointerleave', () => { delete stage.dataset.show; });
   b.addEventListener('click', (e) => {
     skip(); delete stage.dataset.show; only = only === b.dataset.kind ? '' : b.dataset.kind!; kinds.dataset.only = only;
+    history.replaceState(history.state, '', (only === 'work' ? '/projects' : only === 'essay' ? '/writing' : '/') + location.hash);
     for (const k of all('.kind')) k.setAttribute('aria-pressed', String(k.dataset.kind === only));
     const was = lit, wasX = items[was].x;
     for (const i of items) { i.from = { x: i.x, y: i.y, k: i.k, a: i.on && i.shown ? 1 : 0 }; i.on = !only || (only === 'work') === !!i.r; i.el.inert = !i.on; }
@@ -486,6 +487,7 @@ function following(n: number) { // the next one, waiting at the end
 const book = reading((a, html, { instant }) => {
   const n = Number(a.closest<HTMLElement>('.item')!.dataset.n), turning = essay && o.to === 1;
   skip(); move = null; gesture = null; tug = finger = false;
+  if (!items[n].on && only) $(`.kind[data-kind="${only}"]`).click();
   if (open >= 0 && open !== n && !turning) { o.x = o.v = 0; }
   if (instant && !turning) level(1, true);
   if (instant || turning || (z.to === 1 && hidden(items[n]))) jump(posFor(items[n]));
@@ -569,8 +571,8 @@ stage.addEventListener('focusin', (e) => { const el = e.target as HTMLElement; i
 let hush = 0;
 function skip() { if (hush) { clearTimeout(hush); hush = 0; if (z.to === 0) level(1); } }
 addEventListener('resize', () => { const i = items[open >= 0 ? open : lit], start = pos < 1; measure(); spots(); whenA = -1; jump(start ? 0 : posFor(i)); if (open >= 0) place(items[open]); });
-measure(); pos = Math.min(row.scrollLeft, max); wrote = row.scrollLeft;
+measure(); lit = list[0]?.n ?? 0; pos = Math.min(row.scrollLeft, max); wrote = row.scrollLeft;
 if (!location.hash && pos < 2 && !calm.matches && !sessionStorage.getItem('been')) { level(0, true); hush = window.setTimeout(() => { hush = 0; level(1); z.w = 6.2; z.d = 1; }, 750); }
 try { sessionStorage.setItem('been', '1'); } catch { /* private mode */ }
-if (project() >= 0) { jump(posFor(items[project()])); enter(project(), true); }
+{ const p = project(); if (p >= 0) { if (!items[p].on && only) $(`.kind[data-kind="${only}"]`).click(); jump(posFor(items[p])); enter(p, true); } }
 stage.classList.add('ready'); veil.hidden = false; wake();

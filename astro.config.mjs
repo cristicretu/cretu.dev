@@ -62,8 +62,7 @@ export default defineConfig({
   vite: { plugins: [plainProse] },
   site: 'https://cretu.dev',
   redirects: {
-    '/work': '/',
-    '/writing': '/',
+    '/work': '/projects',
     '/about': '/',
     '/resources': '/',
     '/portrait': '/',

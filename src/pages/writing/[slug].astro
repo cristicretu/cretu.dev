@@ -34,7 +34,7 @@ const older = essays[i + 1], newer = essays[i - 1];
 <script>
   document.querySelector('[data-back]')!.addEventListener('click', (e) => {
     try {
-      if (document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname === '/') {
+      if (document.referrer && new URL(document.referrer).origin === location.origin && ['/', '/writing', '/projects'].includes(new URL(document.referrer).pathname.replace(/\/+$/, '') || '/')) {
         e.preventDefault();
         history.back();
       }
