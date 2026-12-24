@@ -9,8 +9,8 @@ html, body { overscroll-behavior: none; overflow: hidden; height: 100%; }
 .row { position: fixed; z-index: 1; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; outline: none; overscroll-behavior: none; touch-action: pan-x; }
 .row::-webkit-scrollbar { display: none; }
 .track { position: relative; height: 100%; }
-.stage { position: sticky; left: 0; width: 100vw; height: 100%; overflow: hidden; visibility: hidden; user-select: none; -webkit-user-select: none; }
-.stage.ready { visibility: visible; }
+.stage { position: sticky; left: 0; width: 100vw; height: 100%; overflow: hidden; opacity: 0; user-select: none; -webkit-user-select: none; }
+.stage.ready { opacity: 1; }
 /* The cursor is inherited, so changing it on the stage would restyle every essay; this sits on top instead. */
 .veil { position: absolute; inset: 0; z-index: 3; display: none; cursor: grabbing; }
 .row[data-held] .veil { display: block; }
@@ -21,7 +21,7 @@ html, body { overscroll-behavior: none; overflow: hidden; height: 100%; }
 
 .item { position: absolute; left: 0; top: 0; display: block; text-align: left; transform-origin: 50% 50%; }
 .item[data-front] { z-index: 2; }
-.pic, .leaf { display: block; position: absolute; inset: 0; border-radius: 12px; overflow: hidden; transition: transform 200ms var(--ease-out), opacity 200ms ease; }
+.pic, .leaf { display: block; position: absolute; inset: 0; border-radius: 12px; overflow: hidden; contain: strict; transition: transform 200ms var(--ease-out), opacity 200ms ease; }
 .pic img, .pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pic video { opacity: 0; transition: opacity 200ms ease; }
 .pic video.on { opacity: 1; }
@@ -47,7 +47,7 @@ html, body { overscroll-behavior: none; overflow: hidden; height: 100%; }
 .cap span { white-space: nowrap; }
 .cap .med { overflow: hidden; text-overflow: ellipsis; }
 .leaf { background: var(--sheet); }
-.mini { width: calc(var(--page) * 1px); padding: var(--pad-top) var(--pad) 0; transform: scale(var(--fit)); transform-origin: 0 0; pointer-events: none; }
+.mini { width: calc(var(--page) * 1px); padding: var(--pad-top) var(--pad) 0; transform-origin: 0 0; pointer-events: none; }
 .mini img { background: var(--hover); }
 .over { position: absolute; inset: 0; border-radius: 12px; }
 .over::after { content: ''; position: absolute; inset: 100% 0 -36px; }
@@ -131,7 +131,7 @@ html, body { overscroll-behavior: none; overflow: hidden; height: 100%; }
 .pg .prose h3 { font-size: 20px; line-height: 1.25; letter-spacing: -0.018em; margin: 1.8em 0 0; }
 .pg .prose h4 { font-size: 17.5px; }
 .pg .prose > :first-child { margin-top: 0; }
-.pg .prose :is(a:not(.anchor), .lk) { color: var(--notion-ink); background: none; padding: 0; border-radius: 0; transform: none; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 32%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color 160ms ease; }
+.pg .prose :is(a:not(.anchor), .lk) { color: var(--ink); background: none; padding: 0; border-radius: 0; transform: none; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 32%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color 160ms ease; }
 .pg .prose .lk { font-weight: 500; }
 @media (hover: hover) and (pointer: fine) { .pg .prose a:not(.anchor):hover { text-decoration-color: currentColor; } }
 .pg .prose blockquote { margin: 1.7em 0; padding: 0 0 0 22px; border-left-width: 2px; font-size: 21px; line-height: 1.45; letter-spacing: -0.014em; }

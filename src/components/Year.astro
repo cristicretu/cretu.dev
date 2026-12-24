@@ -1,7 +1,6 @@
 ---
 /* A year, one day at a time. Reads as a drawing on its own; run a finger or the mouse along it and it tells you the day. */
 import { days, before, ways, months, moments, facts, hours } from '@/data/year-2026';
-import '@/styles/year.css';
 const year = 2026, N = days.length, H = 100, top = Math.max(...days);
 const last = days.findLastIndex((n) => n > 0) + 1, total = days.reduce((a, b) => a + b, 0);
 const nth = (month: number, day = 1) => (Date.UTC(year, month - 1, day) - Date.UTC(year, 0, 1)) / 864e5;

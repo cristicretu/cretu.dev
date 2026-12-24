@@ -5,12 +5,16 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
 }
 
 const {
   title = 'Cristian Crețu',
   description = 'Design engineer at Anara and head of taste at Diri.',
   image = 'https://cretu.dev/static/images/og.png',
+  type = 'website',
+  noindex = false,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -29,10 +33,11 @@ const ogImage = image.startsWith('http') ? image : new URL(image, Astro.site).hr
 
     <title>{title === 'Cristian Crețu' ? title : `${title} | Cristian Crețu`}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonicalURL} />
     <link rel="alternate" type="application/rss+xml" title="Cristian Crețu - writing" href="/rss.xml" />
 
-    <meta property="og:type" content={title === 'Cristian Crețu' ? 'website' : 'article'} />
+    <meta property="og:type" content={type} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

@@ -1,5 +1,4 @@
 /* Makes the year readable by the day. An element, so it starts by itself wherever an essay is put on a page. */
-import '@/styles/year.css';
 import './stills';
 const words = (n: number) => n.toLocaleString('en-US');
 class YearLine extends HTMLElement {

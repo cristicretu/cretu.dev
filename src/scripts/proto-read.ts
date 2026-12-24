@@ -4,7 +4,15 @@ const pages = new Map<string, Promise<string | null>>();
 export function load(href: string) {
   let p = pages.get(href);
   if (!p) {
-    p = fetch(href).then(async (r) => r.ok ? new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('.pg')?.outerHTML ?? null : null).catch(() => null);
+    p = fetch(href).then(async (r) => {
+      if (!r.ok) return null;
+      const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+      for (const s of doc.querySelectorAll('style[data-essay-css]')) {
+        const k = s.getAttribute('data-essay-css')!;
+        if (!document.head.querySelector(`style[data-essay-css="${k}"]`)) document.head.append(document.adoptNode(s));
+      }
+      return doc.querySelector('.pg')?.outerHTML ?? null;
+    }).catch(() => null);
     void p.then((html) => { if (html?.includes('<year-')) void import('./year'); });
     pages.set(href, p);
   }

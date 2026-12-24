@@ -4,6 +4,8 @@ import EssayPage from '@/components/EssayPage.astro';
 import { essays } from '@/data/proto';
 import { getCollection } from 'astro:content';
 import '@/styles/prose.css';
+import yearCss from '@/styles/year.css?inline';
+import legacyStatsCss from '@/styles/legacy-stats.css?inline';
 
 export async function getStaticPaths() {
   return (await getCollection('writing')).map((post) => ({ params: { slug: post.slug }, props: { post } }));
@@ -13,8 +15,12 @@ const { post } = Astro.props;
 const { Content } = await post.render();
 const i = essays.findIndex((x) => x.slug === post.slug), e = essays[i];
 const older = essays[i + 1], newer = essays[i - 1];
+const hasYear = post.slug === '2026';
+const hasLegacyStats = ['2022', '2023', '2024', '2025'].includes(post.slug);
 ---
-<Site title={e.title} description={e.summary || undefined} image={e.cover?.src}>
+<Site title={e.title} description={e.summary || undefined} image={e.cover?.src} type="article">
+  {hasYear && <style is:inline data-essay-css="year" set:html={yearCss} />}
+  {hasLegacyStats && <style is:inline data-essay-css="legacy-stats" set:html={legacyStatsCss} />}
   <main>
     <p class="soft back"><a class="link" href="/" data-back>Back</a></p>
     <article><EssayPage e={e} eager as="h1"><Content /></EssayPage></article>

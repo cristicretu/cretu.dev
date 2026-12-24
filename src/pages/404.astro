@@ -7,14 +7,14 @@ const pile = ['Design System', 'Surf', 'Math Shorts'].map((t) => row.find((p) =>
 const sheets = ['2024', '2025', 'gradients'].map((s) => essays.find((e) => e.slug === s)!);
 const projectCount = row.length - essays.length;
 ---
-<Site title="404" description="Page not found.">
+<Site title="404" description="Page not found." noindex>
   <div class="missing">
     <header class="top">
       <h1><a class="link" href="/">Cristian Crețu</a> <span class="soft">doesn't have a page at <span class="at" data-path>this address</span>.</span></h1>
       <p class="kinds">
-        <a class="kind" href="/projects"><span class="pile" aria-hidden="true">{pile.map((s, k) => <img src={small(s.still)} alt="" draggable="false" style={`--k:${k - 1}`} />)}</span><span class="word">{projectCount} projects</span></a>
+        <a class="kind" href="/projects"><span class="pile" aria-hidden="true">{pile.map((s, k) => <img src={small(s.still)} alt="" draggable="false" decoding="async" style={`--k:${k - 1}`} />)}</span><span class="word">{projectCount} projects</span></a>
         <span class="soft and">and</span>
-        <a class="kind" href="/writing"><span class="pile pages" aria-hidden="true">{sheets.map((e, k) => <span style={`--k:${k - 1}`}><img src={small(e.cover!.src)} alt="" draggable="false" /></span>)}</span><span class="word">{essays.length} essays</span></a>
+        <a class="kind" href="/writing"><span class="pile pages" aria-hidden="true">{sheets.map((e, k) => <span style={`--k:${k - 1}`}><img src={small(e.cover!.src)} alt="" draggable="false" decoding="async" /></span>)}</span><span class="word">{essays.length} essays</span></a>
       </p>
     </header>
 

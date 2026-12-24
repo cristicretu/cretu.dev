@@ -1,7 +1,5 @@
 import mdx from '@astrojs/mdx';
-import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
-import tailwind from '@astrojs/tailwind';
 import { defineConfig } from 'astro/config';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypePrettyCode from 'rehype-pretty-code';
@@ -24,17 +22,6 @@ function rehypeLazyImages() {
   }
   return (tree) => walk(tree);
 }
-
-// Tailwind's typography puts `:not(:where([class~="not-prose"], [class~="not-prose"] *))` on every rule, so each element
-// checks all its ancestors for each of them, and any class change restyles everything below it. Nothing here uses not-prose.
-const plainProse = {
-  name: 'plain-prose',
-  enforce: 'post',
-  generateBundle(_, bundle) {
-    const guard = /:not\(:where\(\[class~=(["']?)not-prose\1\],\s*\[class~=(["']?)not-prose\2\] \*\)\)/g;
-    for (const f of Object.values(bundle)) if (f.type === 'asset' && f.fileName.endsWith('.css')) f.source = String(f.source).replace(guard, '');
-  },
-};
 
 const rehypePrettyCodeOptions = {
   theme: 'poimandres',
@@ -59,8 +46,10 @@ const rehypePrettyCodeOptions = {
 };
 
 export default defineConfig({
-  vite: { plugins: [plainProse] },
   site: 'https://cretu.dev',
+  build: {
+    inlineStylesheets: 'always',
+  },
   redirects: {
     '/work': '/projects',
     '/about': '/',
@@ -69,8 +58,6 @@ export default defineConfig({
     '/p/5': '/',
   },
   integrations: [
-    tailwind(),
-    react(),
     mdx(),
     sitemap(),
   ],

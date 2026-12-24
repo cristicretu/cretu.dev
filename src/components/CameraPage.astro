@@ -31,17 +31,17 @@ const sheets = ['2024', '2025', 'gradients'].map((s) => essays.find((e) => e.slu
     <div class="track">
       <div class="stage">
         <div class="back"></div>
-        {row.map(({ shot: s, essay: e }, n) => { const Text = e && text[e.slug]; const hidden = !!only && (only === 'work') !== !!s; return s ? (
+        {row.map(({ shot: s, essay: e }, n) => { const Text = e && text[e.slug]; const hidden = !!only && (only === 'work') !== !!s; const priority = !hidden && n < 4; return s ? (
           <button class="item work" type="button" data-n={n} data-r={s.w / s.h} inert={hidden || undefined} aria-label={`${s.title}, ${s.year}`}>
             <span class="pic" data-ground={s.ground} style={`background:${s.tone}`}>
-              <img src={small(s.still)} data-src={s.still} width={s.w} height={s.h} alt="" draggable="false" />
+              <img src={small(s.still)} data-src={s.still} width={s.w} height={s.h} alt="" draggable="false" decoding="async" loading={hidden ? 'lazy' : undefined} fetchpriority={priority ? 'high' : undefined} />
               {s.clip && <video data-clip={s.clip} width={s.w} height={s.h} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" />}
             </span>
             <span class="cap"><span class="med">{s.title}</span><span class="tail soft"><span>{s.year}</span><span class="says">{s.says}</span></span></span>
           </button>
         ) : (
           <div class="item essay" data-n={n} inert={hidden || undefined}>
-            <div class="leaf" aria-hidden="true" inert><div class="mini"><EssayTile e={e!}><Text /></EssayTile></div></div>
+            <div class="leaf" aria-hidden="true" inert><div class="mini"><EssayTile e={e!} lazy={hidden} priority={priority}><Text /></EssayTile></div></div>
             <div class="cap" aria-hidden="true"><span class="med">{e!.title}</span><span class="soft">{e!.year}</span></div>
             <a class="over" href={e!.href} data-essay={e!.slug} draggable="false" aria-label={`${e!.title}, ${e!.year}`}></a>
           </div>
@@ -55,9 +55,9 @@ const sheets = ['2024', '2025', 'gradients'].map((s) => essays.find((e) => e.slu
   <header class="top">
     <h1>Cristian Crețu <span class="soft">is a design engineer at <a class="link" href="https://anara.com">Anara</a> and head of taste at <a class="link" href="https://diri.sh">Diri</a>.</span></h1>
     <p class="kinds" role="group" aria-label="Show" data-only={only || undefined}>
-      <button type="button" class="kind" data-kind="work" aria-pressed={only === 'work' ? 'true' : 'false'}><span class="pile" aria-hidden="true">{pile.map((s, k) => <img src={small(s.still)} alt="" draggable="false" style={`--k:${k - 1}`} />)}</span><span class="word">{row.length - essays.length} projects</span></button>
+      <button type="button" class="kind" data-kind="work" aria-pressed={only === 'work' ? 'true' : 'false'}><span class="pile" aria-hidden="true">{pile.map((s, k) => <img src={small(s.still)} alt="" draggable="false" decoding="async" style={`--k:${k - 1}`} />)}</span><span class="word">{row.length - essays.length} projects</span></button>
       <span class="soft and">and</span>
-      <button type="button" class="kind" data-kind="essay" aria-pressed={only === 'essay' ? 'true' : 'false'}><span class="pile pages" aria-hidden="true">{sheets.map((e, k) => <span style={`--k:${k - 1}`}><img src={small(e.cover!.src)} alt="" draggable="false" /></span>)}</span><span class="word">{essays.length} essays</span></button>
+      <button type="button" class="kind" data-kind="essay" aria-pressed={only === 'essay' ? 'true' : 'false'}><span class="pile pages" aria-hidden="true">{sheets.map((e, k) => <span style={`--k:${k - 1}`}><img src={small(e.cover!.src)} alt="" draggable="false" decoding="async" /></span>)}</span><span class="word">{essays.length} essays</span></button>
     </p>
   </header>
   <p class="soft links"><a class="link" href="https://x.com/cristicrtu">X</a><a class="link" href="https://github.com/cristicretu">GitHub</a></p>

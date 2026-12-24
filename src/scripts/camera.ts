@@ -3,7 +3,7 @@
 import { drawn, plain, reading } from '@/scripts/proto-read';
 type Work = { title: string; says: string; where: string; people: string[]; link: string; tone: string; dark: boolean; cover?: string | null; href?: string; slug?: string };
 type Spot = { x: number; y: number; k: number };
-type Item = { el: HTMLElement; box: HTMLElement; cap: HTMLElement; tick: HTMLElement; video: HTMLVideoElement | null; n: number; r: number; on: boolean; w: number; h: number; c: number; wall: Spot; x: number; y: number; k: number; a: number; from: Spot & { a: number }; wait: number; shown: boolean; near: boolean; ca: number; ta: number };
+type Item = { el: HTMLElement; box: HTMLElement; mini: HTMLElement | null; cap: HTMLElement; tick: HTMLElement; video: HTMLVideoElement | null; n: number; r: number; on: boolean; w: number; h: number; c: number; wall: Spot; x: number; y: number; k: number; a: number; from: Spot & { a: number }; wait: number; shown: boolean; near: boolean; sharp: boolean; ia: number; ca: number; ta: number };
 type Spring = { x: number; v: number; to: number; w: number; d: number };
 
 const $ = <T extends HTMLElement>(s: string, from: ParentNode = document) => from.querySelector<T>(s)!;
@@ -22,21 +22,22 @@ const view = $('.view'), read = $('.read'), sheet = $('.sheet');
 const ticks = all('.tick'), whens = all('.when');
 const spot = (): Spot => ({ x: 0, y: 0, k: 1 });
 let only = kinds.dataset.only || '';
-const items: Item[] = all('.item').map((el, n) => { const r = Number(el.dataset.r ?? 0); return { el, n, box: $('.pic, .leaf', el), cap: el.querySelector<HTMLElement>(':scope > .cap')!, tick: ticks[n], video: el.querySelector('video'), r, on: !only || (only === 'work') === !!r, w: 0, h: 0, c: 0, wall: spot(), x: 0, y: 0, k: 1, a: 1, from: { ...spot(), a: 1 }, wait: 0, shown: true, near: false, ca: -1, ta: -1 }; });
+const items: Item[] = all('.item').map((el, n) => { const r = Number(el.dataset.r ?? 0); return { el, n, box: $('.pic, .leaf', el), mini: el.querySelector<HTMLElement>('.mini'), cap: el.querySelector<HTMLElement>(':scope > .cap')!, tick: ticks[n], video: el.querySelector('video'), r, on: !only || (only === 'work') === !!r, w: 0, h: 0, c: 0, wall: spot(), x: 0, y: 0, k: 1, a: 1, from: { ...spot(), a: 1 }, wait: 0, shown: true, near: false, sharp: false, ia: 1, ca: -1, ta: -1 }; });
 
 /* ---- Measuring ---- */
-let list = items, W = 0, H = 0, small = false, pad = 56, gap = 40, max = 0, mid = 0, pitch = 500, pos = 0;
+let list = items, W = 0, H = 0, small = false, pad = 56, gap = 40, max = 0, mid = 0, pitch = 500, pos = 0, curPage = 720;
 function measure() {
   W = row.clientWidth; H = row.clientHeight; small = W <= 760;
   pad = small ? 22 : 56; gap = small ? 16 : 36;
-  document.documentElement.style.setProperty('--page', String(small ? W : 720));
+  const nextPage = small ? W : 720;
+  if (nextPage !== curPage) { curPage = nextPage; document.documentElement.style.setProperty('--page', String(nextPage)); }
   strip.style.setProperty('--step', `${clamp((W - 24 - 9 * (strip.children.length - 1)) / items.length, 5, 11)}px`);
   const a = top.getBoundingClientRect().bottom, b = (small ? links : foot).getBoundingClientRect().top;
   const tall = clamp(H * (small ? 0.46 : 0.54), 180, Math.min(640, b - a - 60));
   mid = (a + b) / 2 - 8;
   for (const i of items) {
     if (i.r) { i.w = Math.min(tall * i.r, W * (small ? 0.86 : 0.64)); i.h = i.w / i.r; }
-    else { i.h = tall; i.w = Math.min(tall * 0.78, W * 0.76); i.el.style.setProperty('--fit', String(i.w / (small ? W : 720))); }
+    else { i.h = tall; i.w = Math.min(tall * 0.78, W * 0.76); if (i.mini) i.mini.style.transform = `scale(${i.w / curPage})`; }
     i.el.style.width = `${i.w}px`; i.el.style.height = `${i.h}px`;
   }
   arrange(a, b);
@@ -119,7 +120,8 @@ function draw(now: number) {
     if (seen !== i.near) layer(i, seen);
     if (seen) {
       i.el.style.transform = `translate3d(${(i.x - i.w / 2).toFixed(2)}px, ${(i.y - i.h / 2).toFixed(2)}px, 0) scale(${i.k.toFixed(4)})`;
-      i.el.style.opacity = i.a >= 1 ? '' : i.a.toFixed(3);
+      const ia = i.a >= 1 ? 1 : i.a;
+      if (ia !== i.ia) { i.ia = ia; i.el.style.opacity = ia >= 1 ? '' : ia.toFixed(3); }
       if (cap !== i.ca) { i.ca = cap; i.cap.style.opacity = cap.toFixed(3); }
       const d = Math.abs(i.x - at); if (i.on && d < best) { best = d; if (o.to === 0) lit = i.n; }
     }
@@ -168,7 +170,15 @@ function rested() {
 }
 const name = (i: Item) => i.cap.querySelector('.med')!.textContent!;
 /** The small pictures are enough from far away; the real ones load once you're near. */
-function sharpen(i: Item) { for (const m of all<HTMLImageElement>('img[data-src]', i.el)) if (m.offsetWidth) { m.src = m.dataset.src!; m.removeAttribute('data-src'); } }
+function sharpen(i: Item) {
+  if (i.sharp) return;
+  let left = 0;
+  for (const m of all<HTMLImageElement>('img[data-src]', i.el)) {
+    if (m.offsetWidth) { m.src = m.dataset.src!; m.removeAttribute('data-src'); }
+    else left++;
+  }
+  if (!left) i.sharp = true;
+}
 function play() {
   const quiet = calm.matches || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
   for (const i of items) {
@@ -348,11 +358,12 @@ for (const b of all('.kind')) {
     skip(); delete stage.dataset.show; only = only === b.dataset.kind ? '' : b.dataset.kind!; kinds.dataset.only = only;
     history.replaceState(history.state, '', (only === 'work' ? '/projects' : only === 'essay' ? '/writing' : '/') + location.hash);
     for (const k of all('.kind')) k.setAttribute('aria-pressed', String(k.dataset.kind === only));
-    const was = lit, wasX = items[was].x;
+    const was = lit, wasX = items[was].x, start = pos < 1;
     for (const i of items) { i.from = { x: i.x, y: i.y, k: i.k, a: i.on && i.shown ? 1 : 0 }; i.on = !only || (only === 'work') === !!i.r; i.el.inert = !i.on; }
     arrange();
     const stay = list.reduce((a, c) => (Math.abs(c.n - was) < Math.abs(a.n - was) ? c : a)); // stay where you were looking
-    jump(pad + stay.c - wasX); whenA = -1;
+    const l = stay.c - stay.w / 2, r = stay.c + stay.w / 2 + 2 * pad - W; // the furthest it can travel with all of it still in view
+    jump(start ? 0 : Math.min(l, Math.max(r, pad + stay.c - wasX))); whenA = -1;
     items.forEach((i) => { i.wait = Math.min(200, Math.abs(i.n - stay.n) * 22); });
     if (!calm.matches && e.detail) blend = performance.now();
     wake();
