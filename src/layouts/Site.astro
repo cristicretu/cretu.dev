@@ -26,6 +26,7 @@ const ogImage = image.startsWith('http') ? image : new URL(image, Astro.site).hr
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <slot name="head" />
     <link rel="icon" type="image/svg+xml" href="/static/favicons/favicon.svg" />
     <link rel="icon" type="image/png" sizes="196x196" href="/static/favicons/favicon-196x196.png" />
     <link rel="apple-touch-icon" href="/static/favicons/apple-touch-icon-180x180.png" />

@@ -22,10 +22,21 @@ const years = [...new Set(row.map((p) => p.year))].map((year) => ({ year, from: 
 const small = (src: string) => src.replace('/p/', '/p/s/');
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const works = row.map(({ shot: s, essay: e }) => s ? { title: s.title, slug: slug(s.title), says: s.says, where: [s.company, s.year].filter(Boolean).join(', '), people: s.others, link: s.link ?? '', tone: s.tone, dark: s.dark } : { title: e!.title, cover: e!.cover && small(e!.cover.src), href: e!.href, slug: e!.slug, tone: (tones as Record<string, string | null>)[e!.slug] ?? '', dark: true });
+/* What a link like /#2026 opens: its page colour, its picture, and whether it's an essay. */
+const arrivals = Object.fromEntries(row.map(({ shot, essay }, n) => [works[n].slug, [works[n].tone, shot ? shot.still : essay!.cover?.src ?? '', essay ? 1 : 0]]));
 const pile = ['Design System', 'Surf', 'Math Shorts'].map((t) => row.find((p) => p.shot?.title === t)!.shot!);
 const sheets = ['2024', '2025', 'gradients'].map((s) => essays.find((e) => e.slug === s)!);
 ---
 <Site title={title} description={description}>
+  {/* Before anything is drawn: a link to one piece starts on that piece's colour, not on the row, and its text and picture start loading now. */}
+  <script is:inline slot="head" define:vars={{ arrivals }}>
+    const slug = location.hash.slice(1), to = Object.hasOwn(arrivals, slug) && arrivals[slug], root = document.documentElement;
+    if (to) {
+      root.dataset.arriving = to[2] ? 'essay' : 'work'; if (to[0]) root.style.setProperty('--arrive', to[0]);
+      if (to[2]) window.arrival = { path: `/writing/${slug}/`, page: fetch(`/writing/${slug}/`).catch(() => null) };
+      if (to[1]) Object.assign(new Image(), { fetchPriority: 'high', src: to[1] });
+    }
+  </script>
   <div class="tone"></div>
   <main class="row" tabindex="-1">
     <div class="track">
