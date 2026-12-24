@@ -4,6 +4,8 @@ publishedAt: '2026-12-24'
 summary: '10x output, finishing CS, Greece, Madrid, New York, and outgrowing safe mode'
 ---
 
+import Year from '@/components/Year.astro';
+
 Last December I ended [2025](/writing/2025) with two predictions: "More vinculum" and "10x the output."
 
 I pushed three commits to vinculum in January and never opened the repo again. Somehow I actually hit the 10x.
@@ -28,7 +30,7 @@ University was done. Safe mode was supposed to end there. Actually it ended a co
 
 # Summer: Greece, Diri, and the curve going vertical
 
-We did an Anara offsite in **Greece** in June/July, and another one back home in **Cluj**. Met someone I ended up falling for there, and the rest of the summer moved fast.
+We did an Anara offsite in **Greece** in June/July, and another one back home in **Cluj**. Met someone this summer who ended up being my favorite part of the year.
 
 In July I got fed up with running coding agents inside slow wrappers and started `dirijor` in private. Three weeks and twenty releases later it had a daemon, a CLI, MCP tools, and session resume. On August 4 I deleted the Swift prototype, rewrote the frontend in Rust and GPUI, and open-sourced it as [Diri](https://diri.sh). We ended up hitting 3k users on it.
 
@@ -74,121 +76,7 @@ And because I clearly cannot sit still over the holidays, I wrapped up the last 
 | Gaming             | TODO               |
 | Gym                | TODO               |
 
-<div class="my-8 grid grid-cols-3 gap-2 text-sm">
-
-  <div class="group col-span-3 relative h-28 bg-neutral-900 rounded-lg border border-neutral-800 cursor-pointer overflow-hidden" onclick="this.classList.add('revealed')">
-    <div class="stat-preview absolute inset-0 flex items-center justify-center transition-all duration-300">
-      <span class="text-neutral-500">github</span>
-    </div>
-    <div class="stat-content absolute inset-0 flex flex-col justify-center p-4 opacity-0 blur-sm transition-all duration-300">
-      <div class="text-neutral-500 text-xs mb-2">4.5x over 2025 · 10x monthly velocity by Dec</div>
-      <div class="flex items-baseline gap-6 mb-2">
-        <div><span class="text-xl font-semibold text-white">12,500</span> <span class="text-neutral-500 text-xs">contributions</span></div>
-        <div><span class="text-xl font-semibold text-white">3,877</span> <span class="text-neutral-500 text-xs">merged PRs</span></div>
-        <div><span class="text-xl font-semibold text-white">3k</span> <span class="text-neutral-500 text-xs">diri users</span></div>
-      </div>
-      <div class="text-neutral-400 text-xs">142 (Jan) → 602 (May) → 1,460 (Aug) → 2,015 (Oct) → 2,511 (Dec)</div>
-    </div>
-  </div>
-
-  <div class="group col-span-2 relative h-32 bg-neutral-900 rounded-lg border border-neutral-800 cursor-pointer overflow-hidden" onclick="this.classList.add('revealed')">
-    <div class="stat-preview absolute inset-0 flex items-center justify-center transition-all duration-300">
-      <span class="text-neutral-500">spotify</span>
-    </div>
-    <div class="stat-content absolute inset-0 flex flex-col justify-center p-4 opacity-0 blur-sm transition-all duration-300">
-      <div class="mb-2"><span class="text-xl font-semibold text-white">TODO</span> <span class="text-neutral-500 text-xs">min</span></div>
-      <div class="space-y-0.5 text-xs text-neutral-400">
-        <div>1 · TODO</div>
-        <div>2 · TODO</div>
-        <div>3 · TODO</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="group relative h-32 bg-neutral-900 rounded-lg border border-neutral-800 cursor-pointer overflow-hidden" onclick="this.classList.add('revealed')">
-    <div class="stat-preview absolute inset-0 flex items-center justify-center transition-all duration-300">
-      <span class="text-neutral-500">tokens</span>
-    </div>
-    <div class="stat-content absolute inset-0 flex flex-col items-center justify-center opacity-0 blur-sm transition-all duration-300">
-      <span class="text-xl font-semibold text-white">TODO</span>
-      <span class="text-neutral-500 text-xs">claude · codex · gemini</span>
-    </div>
-  </div>
-
-  <div class="group relative h-20 bg-neutral-900 rounded-lg border border-neutral-800 cursor-pointer overflow-hidden" onclick="this.classList.add('revealed')">
-    <div class="stat-preview absolute inset-0 flex items-center justify-center transition-all duration-300">
-      <span class="text-neutral-500">x</span>
-    </div>
-    <div class="stat-content absolute inset-0 flex flex-col items-center justify-center opacity-0 blur-sm transition-all duration-300">
-      <span class="text-xl font-semibold text-white">TODO</span>
-      <span class="text-neutral-500 text-xs">impressions</span>
-    </div>
-  </div>
-
-  <div class="group relative h-20 bg-neutral-900 rounded-lg border border-neutral-800 cursor-pointer overflow-hidden" onclick="this.classList.add('revealed')">
-    <div class="stat-preview absolute inset-0 flex items-center justify-center transition-all duration-300">
-      <span class="text-neutral-500">sleep</span>
-    </div>
-    <div class="stat-content absolute inset-0 flex flex-col items-center justify-center opacity-0 blur-sm transition-all duration-300">
-      <span class="text-xl font-semibold text-white">TODO</span>
-      <span class="text-neutral-500 text-xs">avg/night</span>
-    </div>
-  </div>
-
-  <div class="group relative h-20 bg-neutral-900 rounded-lg border border-neutral-800 cursor-pointer overflow-hidden" onclick="this.classList.add('revealed')">
-    <div class="stat-preview absolute inset-0 flex items-center justify-center transition-all duration-300">
-      <span class="text-neutral-500">photos</span>
-    </div>
-    <div class="stat-content absolute inset-0 flex flex-col items-center justify-center opacity-0 blur-sm transition-all duration-300">
-      <span class="text-xl font-semibold text-white">TODO</span>
-      <span class="text-neutral-500 text-xs">taken</span>
-    </div>
-  </div>
-
-  <div class="group relative h-20 bg-neutral-900 rounded-lg border border-neutral-800 cursor-pointer overflow-hidden" onclick="this.classList.add('revealed')">
-    <div class="stat-preview absolute inset-0 flex items-center justify-center transition-all duration-300">
-      <span class="text-neutral-500">steps</span>
-    </div>
-    <div class="stat-content absolute inset-0 flex flex-col items-center justify-center opacity-0 blur-sm transition-all duration-300">
-      <span class="text-xl font-semibold text-white">TODO</span>
-      <span class="text-neutral-500 text-xs">avg/day</span>
-    </div>
-  </div>
-
-  <div class="group relative h-20 bg-neutral-900 rounded-lg border border-neutral-800 cursor-pointer overflow-hidden" onclick="this.classList.add('revealed')">
-    <div class="stat-preview absolute inset-0 flex items-center justify-center transition-all duration-300">
-      <span class="text-neutral-500">books</span>
-    </div>
-    <div class="stat-content absolute inset-0 flex flex-col items-center justify-center opacity-0 blur-sm transition-all duration-300">
-      <span class="text-xl font-semibold text-white">TODO</span>
-      <span class="text-neutral-500 text-xs">finished</span>
-    </div>
-  </div>
-
-  <div class="group relative h-20 bg-neutral-900 rounded-lg border border-neutral-800 cursor-pointer overflow-hidden" onclick="this.classList.add('revealed')">
-    <div class="stat-preview absolute inset-0 flex items-center justify-center transition-all duration-300">
-      <span class="text-neutral-500">countries</span>
-    </div>
-    <div class="stat-content absolute inset-0 flex flex-col items-center justify-center opacity-0 blur-sm transition-all duration-300">
-      <span class="text-xl font-semibold text-white">4+</span>
-      <span class="text-neutral-500 text-xs">RO · GR · ES · US</span>
-    </div>
-  </div>
-
-</div>
-
-<style>{`
-  .group:hover .stat-preview,
-  .group.revealed .stat-preview {
-    opacity: 0;
-    filter: blur(4px);
-  }
-  .group:hover .stat-content,
-  .group.revealed .stat-content {
-    opacity: 1;
-    filter: blur(0);
-  }
-`}</style>
+<Year />
 
 # What actually changed
 
@@ -200,7 +88,9 @@ The cost of producing software just dropped off a cliff. Everybody is arguing on
 - Your environment sets your ceiling way more than your willpower does. A week in Madrid and a month in New York did more for my ambition than a hundred podcasts.
 - Nobody cares how many commits you had if your actual life is empty.
 
-Between finishing CS, living in New York, falling in love, and shipping more than I thought was possible, 2026 was the first year both sides of my life actually moved at once. Leaving December grateful and done with safe mode.
+Between finishing CS, living in New York, shipping more than I thought was possible, and actually having a life off-screen, 2026 was the first year everything moved at once. Leaving December grateful and done with safe mode.
+
+Thank you to everyone who's been with me through the year. Finishing uni together, deep talks, hearing me cry, going to the gym, hanging at clujhouse, ukyo maxxing, playing padel, and everything in between. You know who you are.
 
 ## 2027
 
