@@ -1,0 +1,14 @@
+---
+/* An essay as it looks in the row. Its pictures wait: small covers first, the rest when you get close. */
+import type { Essay } from '@/data/proto';
+interface Props { e: Essay }
+const { e } = Astro.props;
+const text = (await Astro.slots.render('default')).replace(/<img([^>]*?)\ssrc=/g, '<img$1 data-src=');
+---
+<div class="pg">
+  <h2 class="pg-title">{e.title}</h2>
+  {e.summary && e.summary.toLowerCase() !== e.title.toLowerCase() && <p class="soft pg-sum">{e.summary}</p>}
+  <p class="soft pg-date">{e.day}</p>
+  {e.cover && <img class="pg-cover" src={e.cover.src.replace('/p/', '/p/s/')} data-src={e.cover.src} width={e.cover.width} height={e.cover.height} alt="" draggable="false" />}
+  <div class="prose" set:html={text} />
+</div>

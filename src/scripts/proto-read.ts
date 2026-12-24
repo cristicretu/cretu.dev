@@ -1,0 +1,41 @@
+/* Lets a prototype show an essay without leaving: fetches its page and hands back the text.
+   Links stay real links, so new tabs, sharing and no-script all still work. */
+const pages = new Map<string, Promise<string | null>>();
+export function load(href: string) {
+  let p = pages.get(href);
+  if (!p) {
+    p = fetch(href).then(async (r) => r.ok ? new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('.pg')?.outerHTML ?? null : null).catch(() => null);
+    pages.set(href, p);
+  }
+  return p;
+}
+export const plain = (e: MouseEvent) => !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+
+/** Calls open/close as essays come and go, and keeps the address bar and back button in step. */
+export function reading(open: (a: HTMLAnchorElement, html: string, how: { instant: boolean }) => void, close: (how: { instant: boolean }) => void) {
+  const find = (slug: string) => document.querySelector<HTMLAnchorElement>(`a[data-essay="${CSS.escape(slug)}"]`);
+  let now = '', turn = 0;
+  async function to(slug: string, instant: boolean) {
+    const mine = ++turn, a = slug ? find(slug) : null;
+    if (!a) { if (now) { now = ''; close({ instant }); } return; }
+    const html = await load(a.href);
+    if (mine !== turn) return;
+    if (!html) { location.href = a.href; return; }
+    now = slug; open(a, html, { instant });
+  }
+  for (const type of ['pointerover', 'touchstart', 'focusin'] as const) document.addEventListener(type, (e) => {
+    const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[data-essay]'); if (a) void load(a.href);
+  }, { passive: true });
+  addEventListener('popstate', () => void to(location.hash.slice(1), true));
+  if (location.hash) void to(location.hash.slice(1), true);
+  return {
+    open(a: HTMLAnchorElement, instant: boolean) { const s = a.dataset.essay!; if (s === now) return; history[now ? 'replaceState' : 'pushState']({ read: 1 }, '', '#' + s); void to(s, instant); },
+    close(instant: boolean) {
+      if (!now) return;
+      // Step back over the entry we added; when the visit began on the essay there isn't one.
+      if (history.state?.read) { now = ''; turn++; close({ instant }); history.back(); }
+      else { history.replaceState(null, '', location.pathname); void to('', instant); }
+    },
+    get now() { return now; },
+  };
+}

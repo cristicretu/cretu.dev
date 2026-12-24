@@ -1,0 +1,72 @@
+---
+/* 3. Row: everything side by side, newest first. What you're looking at is large, the rest step back.
+   Press one and it grows out of its place to fill the page. */
+import Proto from '@/layouts/Proto.astro';
+import { row, essays } from '@/data/proto';
+import EssayPage from '@/components/EssayPage.astro';
+import '@/styles/prose.css';
+import '@/styles/row.css';
+import { getCollection } from 'astro:content';
+const text = Object.fromEntries(await Promise.all((await getCollection('writing')).map(async (p) => [p.slug, (await p.render()).Content])));
+const years = [...new Set(row.map((p) => p.year))].map((year) => ({ year, from: row.findIndex((p) => p.year === year), size: row.filter((p) => p.year === year).length }));
+const when = (e: (typeof essays)[number]) => `${e.month} ${e.year}`;
+const works = row.map(({ shot: s }) => s && { title: s.title, says: s.says, where: [s.company, s.year].filter(Boolean).join(', '), people: s.others, link: s.link ?? '', still: s.still, r: s.w / s.h, tone: s.tone, dark: s.dark });
+---
+<Proto n={3} compare={false}>
+  <div class="page">
+    <header>
+      <div><h1 class="med">Cristian Crețu</h1><p class="soft">Design engineer at <a class="link" href="https://anara.com">Anara</a></p></div>
+      <div class="pick" role="group" aria-label="Show">
+        <button type="button" data-pick="all" aria-pressed="true">All</button><button type="button" data-pick="work" aria-pressed="false">Work</button><button type="button" data-pick="essay" aria-pressed="false">Writing</button>
+      </div>
+      <p class="soft links"><a class="link" href="https://x.com/cristicrtu">X</a><a class="link" href="https://github.com/cristicretu">GitHub</a></p>
+    </header>
+    <main class="row" tabindex="-1">
+      <div class="track">
+        <div class="stage">
+          {row.map(({ shot: s, essay: e }, n) => { const Text = e && text[e.slug]; return s ? (
+            <button class="item work" type="button" data-n={n} data-r={s.w / s.h} style={`--n:${Math.min(n, 5)}`} aria-label={`${s.title}, ${s.year}`}>
+              <span class="pic" style={`background:${s.tone}`}>
+                <img src={s.still} width={s.w} height={s.h} alt="" draggable="false" loading={n < 5 ? 'eager' : 'lazy'} />
+                {s.clip && <video data-src={s.clip} width={s.w} height={s.h} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" />}
+              </span>
+              <span class="cap"><span class="med">{s.title}</span><span class="soft">{s.says}</span></span>
+            </button>
+          ) : (
+            <div class="item essay" data-n={n} style={`--n:${Math.min(n, 5)}`}>
+              <div class="leaf" aria-hidden="true" inert><div class="mini"><EssayPage e={e!}><Text /></EssayPage></div></div>
+              <div class="cap" aria-hidden="true"><span class="med">{e!.title}</span><span class="soft">{when(e!)}</span></div>
+              <a class="over" href={e!.href} data-essay={e!.slug} draggable="false" aria-label={`${e!.title}, ${e!.year}`}></a>
+            </div>
+          ); })}
+          <div class="veil"></div>
+        </div>
+        {row.map(() => <i class="stop"></i>)}
+      </div>
+    </main>
+    <div class="strip" role="slider" tabindex="0" aria-label="Browse by year" aria-valuemin="1" aria-valuemax={row.length} aria-valuenow="1">
+      {years.map(({ year, from, size }) => (
+        <div class="year"><div class="ticks">{row.slice(from, from + size).map((p) => <i class:list={['tick', p.shot ? 'tall' : 'low']}></i>)}</div><span class="soft">{year}</span></div>
+      ))}
+      <span class="hint" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <div class="view" role="dialog" aria-modal="true" aria-label="Project" hidden>
+    <div class="shade"></div>
+    <div class="big"><img alt="" draggable="false" /></div>
+    <div class="about">
+      <h2 class="med" data-title></h2><p class="soft" data-says></p><p class="soft" data-where></p>
+      <p class="soft people" data-people></p>
+      <p><a class="link" data-link>Visit</a></p>
+    </div>
+    <button class="close" type="button">Close</button>
+  </div>
+  <div class="read" role="dialog" aria-modal="true" aria-label="Essay" hidden>
+    <div class="shade"></div>
+    <article class="sheet" tabindex="-1"><div data-text></div></article>
+    <button class="close" type="button">Close</button>
+  </div>
+  <script type="application/json" id="works" set:html={JSON.stringify(works.map((w) => w ?? null)).replace(/</g, '\\u003c')} />
+</Proto>
+<script>import '@/scripts/row';</script>

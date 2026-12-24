@@ -1,0 +1,125 @@
+---
+/* 2. Preview: the same list, and whatever you point at is shown large beside it. */
+import Proto from '@/layouts/Proto.astro';
+import { best, essays } from '@/data/proto';
+import EssayPage from '@/components/EssayPage.astro';
+import '@/styles/prose.css';
+---
+<Proto n={2}>
+  <div class="page">
+    <main>
+      <header>
+        <h1 class="med">Cristian Crețu</h1>
+        <p class="soft">Design engineer at <a class="link" href="https://anara.com">Anara</a></p>
+      </header>
+      <section>
+        <h2 class="soft">Work</h2>
+        <ul>
+          {best.map((p, i) => (
+            <li><a class="row" href={p.link} data-show={i} aria-current={i === 0 ? 'true' : undefined}>
+              {p.pic && <img class="thumb" src={p.pic.src} width={p.pic.width} height={p.pic.height} alt="" loading="lazy" />}
+              <span class="med">{p.title}</span><span class="soft year">{p.year}</span>
+            </a></li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2 class="soft">Writing</h2>
+        <ul>
+          {essays.map((e, i) => <li><a class="row" href={e.href} data-essay={e.slug} data-show={best.length + i}><span class="med">{e.title}</span><span class="soft year">{e.year}</span></a></li>)}
+        </ul>
+      </section>
+      <p class="soft foot"><a class="link" href="https://x.com/cristicrtu">X</a><a class="link" href="https://github.com/cristicretu">GitHub</a><a class="link" href="mailto:hi@cretu.dev">Email</a></p>
+    </main>
+
+    <div class="stage" aria-hidden="true">
+      {best.map((p, i) => (
+        <figure class:list={['card', { on: i === 0 }]}>
+          {p.pic && <div class="frame" style={`--r:${p.pic.width / p.pic.height}`}><img src={p.pic.src} width={p.pic.width} height={p.pic.height} alt="" loading={i ? 'lazy' : 'eager'} /></div>}
+          <figcaption class="soft">{p.says}{p.company && `, at ${p.company}`}</figcaption>
+        </figure>
+      ))}
+      {essays.map((e) => <div class="card text"><div class="sheet"><EssayPage e={e} /></div></div>)}
+    </div>
+    <article class="reader" tabindex="-1" aria-label="Essay" hidden><div class="sheet" data-text></div></article>
+    <button class="close soft" type="button" hidden>Close</button>
+  </div>
+</Proto>
+<style>
+  .page { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; min-height: 100vh; }
+  main { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 64px 28px 120px 40px; scrollbar-width: none; }
+  main::-webkit-scrollbar { display: none; }
+  section { margin-top: 48px; }
+  h2 { margin-bottom: 6px; font-size: 14px; }
+  .row { display: flex; align-items: center; gap: 12px; margin: 0 -12px; padding: 7px 12px; border-radius: 9px; }
+  .row .year { margin-left: auto; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .row[aria-current] { background: var(--hover); }
+  .row:focus-visible { outline-width: 1px; outline-offset: 0; outline-color: var(--soft); border-radius: 9px; }
+  .thumb { display: none; }
+  .foot { display: flex; gap: 18px; margin-top: 48px; }
+  .stage { position: sticky; top: 0; height: 100vh; border-left: 1px solid var(--line); overflow: hidden; }
+  /* Pointed at constantly, so it swaps quickly and nothing moves. */
+  .card { position: absolute; inset: 56px 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; opacity: 0; transition: opacity 120ms ease; }
+  .card.on { opacity: 1; }
+  .frame { position: relative; aspect-ratio: var(--r); width: min(100%, calc((100vh - 170px) * var(--r))); border-radius: 12px; overflow: hidden; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; }
+  .frame::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--edge); }
+  .text { inset: 0; justify-content: flex-start; overflow: hidden; }
+  .sheet { width: min(600px, calc(100% - 96px)); margin: 0 auto; padding: 64px 0 160px; }
+  .reader { position: fixed; z-index: 2; top: 0; right: 0; bottom: 0; background: var(--bg); overflow-y: auto; outline: none; }
+  .close { position: fixed; z-index: 3; top: 24px; right: 28px; padding: 8px 12px; border-radius: 9px; background: var(--bg); }
+  .reader[hidden], .close[hidden] { display: none; }
+  .text::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: linear-gradient(transparent, var(--bg) 85%); }
+  @media (max-width: 860px) {
+    .page { display: block; }
+    .stage { display: none; }
+    .reader, .close { display: none; }
+    main { position: static; height: auto; max-width: 580px; margin: 0 auto; padding: 72px 24px 140px; }
+    .row { padding: 8px 12px; }
+    .row[aria-current] { background: none; }
+    .thumb { display: block; flex: none; width: 60px; height: 42px; object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 1px var(--edge); }
+  }
+</style>
+<script>
+  import { plain, reading } from '@/scripts/proto-read';
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const reader = $('.reader'), stop = $('.close'), wide = matchMedia('(min-width: 861px)');
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-show]')], cards = [...document.querySelectorAll('.card')];
+  let now = 0;
+  const show = (i: number) => {
+    if (i === now) return;
+    cards[now].classList.remove('on'); rows[now].removeAttribute('aria-current');
+    now = i;
+    cards[i].classList.add('on'); rows[i].setAttribute('aria-current', 'true');
+  };
+  rows.forEach((r, i) => {
+    // While you're reading, brushing past the list doesn't take the page away.
+    r.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && reader.hidden) show(i); });
+    r.addEventListener('focus', () => { if (reader.hidden) show(i); });
+  });
+  addEventListener('keydown', (e) => {
+    const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    if (!d || !reader.hidden) return;
+    e.preventDefault();
+    rows[Math.max(0, Math.min(rows.length - 1, now + d))].focus();
+  });
+  const book = reading((a, html) => {
+    if (!wide.matches) { location.href = a.href; return; }
+    show(rows.indexOf(a));
+    a.scrollIntoView({ block: 'nearest' });
+    $('[data-text]').innerHTML = html;
+    reader.style.left = `${$('.stage').getBoundingClientRect().left + 1}px`;
+    reader.hidden = stop.hidden = false;
+    reader.scrollTop = 0; reader.focus({ preventScroll: true });
+  }, () => { reader.hidden = stop.hidden = true; rows[now].focus({ preventScroll: true }); });
+  addEventListener('resize', () => { reader.style.left = `${$('.stage').getBoundingClientRect().left + 1}px`; });
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-essay]');
+    if (!a || !wide.matches || !plain(e)) return;
+    e.preventDefault(); book.open(a, true);
+  });
+  stop.addEventListener('click', () => book.close(true));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') book.close(true); });
+  // The rest of the pictures, once the page itself is done.
+  addEventListener('load', () => document.querySelectorAll<HTMLImageElement>('.stage img').forEach((i) => { i.loading = 'eager'; }));
+</script>

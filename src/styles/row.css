@@ -1,0 +1,94 @@
+:root { --page: 640; --pad: 48px; --sheet: light-dark(#ffffff, #1a1a18); }
+html, body { overscroll-behavior: none; }
+.page { display: flex; flex-direction: column; height: 100svh; overflow: hidden; }
+.page header { display: flex; justify-content: space-between; gap: 24px; padding: 40px 56px 0; }
+.links { display: flex; gap: 18px; }
+.pick { display: flex; align-items: flex-start; gap: 4px; margin-top: -5px; }
+.pick button { padding: 5px 11px; border-radius: 8px; color: var(--soft); transition: transform 160ms var(--ease-out); }
+.pick button:active { transform: scale(0.97); }
+.pick button[aria-pressed='true'] { background: var(--hover); color: var(--ink); }
+
+/* The scroller is native. Its contents sit on a pinned stage and row.ts places them, so sizes and positions always agree. */
+.row { flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; outline: none; overscroll-behavior: none; }
+.row::-webkit-scrollbar { display: none; }
+.track { position: relative; height: 100%; }
+.stage { position: sticky; left: 0; width: 100vw; height: 100%; overflow: hidden; visibility: hidden; user-select: none; -webkit-user-select: none; cursor: grab; }
+.stage.ready { visibility: visible; }
+/* The cursor is inherited, so changing it on the stage would restyle every essay; this sits on top instead. */
+.veil { position: absolute; inset: 0; z-index: 1; display: none; cursor: grabbing; }
+.row.held .veil { display: block; }
+.stop { position: absolute; top: 0; width: 1px; height: 1px; }
+@media (pointer: coarse) { .row { scroll-snap-type: x mandatory; } .stop { scroll-snap-align: start; } }
+.row.drive { scroll-snap-type: none; }
+
+.item { position: absolute; left: 0; top: 0; display: block; text-align: left; transform-origin: 50% 50%; }
+.item.near { will-change: transform; }
+.item.near .cap { will-change: opacity; }
+.pic, .leaf { display: block; position: absolute; inset: 0; border-radius: 12px; overflow: hidden; transition: transform 160ms var(--ease-out); }
+.pic img, .pic video, .big img, .big video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pic video, .big video { opacity: 0; transition: opacity 200ms ease; }
+video.on { opacity: 1; }
+.pic::after, .leaf::after, .big::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--edge); }
+.item:active .pic, .item:active .leaf { transform: scale(0.985); }
+.held .item .pic, .held .item .leaf { transform: none; }
+.item.out .pic, .item.out .leaf { visibility: hidden; }
+.cap { position: absolute; top: 100%; left: 0; right: 0; display: flex; justify-content: space-between; gap: 20px; margin-top: 14px; opacity: 0; pointer-events: none; }
+.cap span { white-space: nowrap; }
+.cap .med { overflow: hidden; text-overflow: ellipsis; }
+/* An essay in the row is its own page at a smaller size, so opening it only makes it bigger. */
+.leaf { background: var(--sheet); }
+.mini { width: calc(var(--page) * 1px); padding: var(--pad); transform: scale(var(--fit)); transform-origin: 0 0; pointer-events: none; }
+/* The tile never shows more than this; the reader loads the whole essay. */
+.mini .prose > :nth-child(n + 20) { display: none; }
+.over { position: absolute; inset: 0; border-radius: 12px; }
+
+/* On arrival the row slides in from the side it scrolls towards. */
+@keyframes arrive { from { opacity: 0; translate: 160px 0; } }
+.arrive .pic, .arrive .leaf { animation: arrive 900ms var(--ease-out) backwards; animation-delay: calc(var(--n) * 55ms); }
+
+/* Every piece as a tick: tall for work, low for writing. */
+.strip { position: relative; align-self: center; display: flex; gap: 14px; padding: 18px 16px calc(22px + env(safe-area-inset-bottom)); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; font-size: 12px; line-height: 16px; border-radius: 10px; }
+.strip:focus-visible { outline-offset: -8px; }
+.ticks { display: flex; align-items: flex-end; height: 28px; margin-bottom: 7px; }
+.tick { display: flex; justify-content: center; align-items: flex-end; width: 11px; height: 28px; opacity: 0.3; transform-origin: 50% 100%; will-change: transform, opacity; }
+.tick::after { content: ''; width: 2px; border-radius: 1px; background: var(--ink); }
+.tick.tall::after { height: 18px; }
+.tick.low::after { height: 9px; }
+.year > span { display: block; padding-left: 4px; font-variant-numeric: tabular-nums; }
+.hint { position: absolute; left: 0; bottom: 100%; margin-bottom: -10px; padding: 3px 9px; border-radius: 7px; background: var(--ink); color: var(--bg); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 125ms ease; }
+.hint.on { opacity: 1; }
+
+.view[hidden], .read[hidden] { display: none; }
+.view, .read { position: fixed; inset: 0; z-index: 60; }
+.shade { position: absolute; inset: 0; background: var(--bg); opacity: 0; transition: opacity 320ms var(--ease-out); }
+.view { --soft: color-mix(in srgb, var(--ink) 78%, transparent); --line: color-mix(in srgb, var(--ink) 40%, transparent); color: var(--ink); user-select: none; -webkit-user-select: none; }
+.big { position: absolute; border-radius: 12px; overflow: hidden; transform-origin: 0 0; will-change: transform; touch-action: none; cursor: grab; transition: transform 460ms var(--ease-drawer); }
+.about { position: absolute; left: 56px; top: 50%; width: 200px; transform: translateY(-50%); opacity: 0; transition: opacity 140ms ease; user-select: text; -webkit-user-select: text; }
+.about .people { margin: 20px 0; font-size: 14px; }
+.about .people:empty { margin: 10px 0; }
+.people span { display: block; }
+.close { position: absolute; top: 32px; right: 46px; padding: 8px 10px; opacity: 0; transition: opacity 140ms ease; }
+.view.on .shade, .read.on .shade { opacity: 1; }
+.view.on .about, .view.on .close, .read.on .close { opacity: 1; transition: opacity 240ms ease 160ms; }
+.view.held .big { transition: none; cursor: grabbing; }
+.view.now *, .read.now *, .read.held .sheet { transition: none !important; }
+.sheet { position: absolute; top: 0; bottom: 0; left: calc(50% - var(--page) * 0.5px); width: calc(var(--page) * 1px); padding: var(--pad) var(--pad) 140px; overflow-y: auto; scrollbar-width: none; background: var(--sheet); outline: none; transform-origin: 0 0; will-change: transform, clip-path; box-shadow: inset 1px 0 var(--edge), inset -1px 0 var(--edge); clip-path: inset(0); transition: transform 460ms var(--ease-drawer), clip-path 460ms var(--ease-drawer); }
+.sheet::-webkit-scrollbar { display: none; }
+
+@media (max-width: 760px) {
+  :root { --page: 390; --pad: 24px; }
+  .page header { flex-wrap: wrap; gap: 8px 24px; padding: 24px 22px 0; }
+  .pick { order: 3; width: 100%; margin: 4px 0 0 -11px; }
+  .strip { gap: 9px; padding-inline: 12px; font-size: 11px; }
+  .tick { width: var(--step, 7px); }
+  .year > span { padding-left: 1px; }
+  .sheet { left: 0; width: 100%; padding-top: 64px; }
+  .mini { padding-top: 64px; }
+  .read .close { background: var(--sheet); border-radius: 9px; }
+  .about { left: 22px; right: 22px; width: auto; top: var(--under); transform: none; }
+  .close { top: 14px; right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .big, .sheet { transition: none; }
+  @keyframes arrive { from { opacity: 0; } }
+}
