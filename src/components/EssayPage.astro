@@ -1,0 +1,13 @@
+---
+/* An essay as a page: title, date, cover, text. Without a slot it holds just the opening, for previews. */
+import type { Essay } from '@/data/proto';
+interface Props { e: Essay; eager?: boolean; as?: 'h1' | 'h2' }
+const { e, eager = false, as: Title = 'h2' } = Astro.props;
+---
+<div class="pg">
+  <Title class="pg-title">{e.title}</Title>
+  {e.summary && e.summary.toLowerCase() !== e.title.toLowerCase() && <p class="soft pg-sum">{e.summary}</p>}
+  <p class="soft pg-date">{e.day}</p>
+  {e.cover && <img class="pg-cover" src={e.cover.src} width={e.cover.width} height={e.cover.height} alt="" draggable="false" loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />}
+  <div class="prose">{Astro.slots.has('default') ? <slot /> : e.opening.map((o) => <p>{o}</p>)}</div>
+</div>

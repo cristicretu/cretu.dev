@@ -1,0 +1,184 @@
+/* A shade deeper than white, so white pages and pictures stand out from it even when tiny. */
+:root { --page: 720; --pad: 64px; --pad-top: 68px; --drop: 36px; --bg: light-dark(#f3f3f1, #111110); --sheet: light-dark(#ffffff, #1c1c1a); }
+html, body { overscroll-behavior: none; overflow: hidden; height: 100%; }
+
+/* The colour of whatever is open, over the page and under everything on it. */
+.tone { position: fixed; inset: 0; opacity: 0; pointer-events: none; }
+
+/* The scroller is native and covers the page. Its contents sit on a pinned stage and camera.ts places them. */
+.row { position: fixed; z-index: 1; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; outline: none; overscroll-behavior: none; touch-action: pan-x; }
+.row::-webkit-scrollbar { display: none; }
+.track { position: relative; height: 100%; }
+.stage { position: sticky; left: 0; width: 100vw; height: 100%; overflow: hidden; opacity: 0; user-select: none; -webkit-user-select: none; }
+.stage.ready { opacity: 1; }
+/* The cursor is inherited, so changing it on the stage would restyle every essay; this sits on top instead. */
+.veil { position: absolute; inset: 0; z-index: 3; display: none; cursor: grabbing; }
+.row[data-held] .veil { display: block; }
+
+/* The empty space around the pieces: a click there zooms out, and back in from the wall. */
+.back { position: absolute; inset: 0; cursor: zoom-out; }
+.row[data-wall] .back { cursor: zoom-in; }
+
+.item { position: absolute; left: 0; top: 0; display: block; text-align: left; transform-origin: 50% 50%; }
+.item[data-front] { z-index: 2; }
+.pic, .leaf { display: block; position: absolute; inset: 0; border-radius: 12px; overflow: hidden; contain: strict; transition: transform 200ms var(--ease-out), opacity 200ms ease; }
+.pic img, .pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pic video { opacity: 0; transition: opacity 200ms ease; }
+.pic video.on { opacity: 1; }
+.pic::after, .leaf::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--edge); }
+/* A window or a phone sits on the colour the page takes when it's open, so its plate needs no edge there. */
+.pic::after { transition: opacity 200ms ease; }
+.item[data-front] .pic[data-ground]::after { opacity: 0; }
+/* Pointing at a project swaps its year for what it is. */
+@media (hover: hover) and (pointer: fine) {
+  .item:hover .pic, .item:hover .leaf { transform: scale(1.012); }
+  .work:hover .tail > :first-child { opacity: 0; }
+  .work:hover .says { opacity: 1; }
+}
+.item:active .pic, .item:active .leaf { transform: scale(0.985); }
+.row[data-held] .pic, .row[data-held] .leaf { transform: none; }
+.item[data-out] .leaf { visibility: hidden; }
+.cap { position: absolute; top: 100%; left: 0; right: 0; display: flex; justify-content: space-between; gap: 16px; padding-top: 12px; font-size: 14px; pointer-events: none; }
+.work .cap { pointer-events: auto; }
+.row[data-wall] .cap { pointer-events: none; }
+.tail { display: grid; flex: 1 1 0; min-width: 34px; justify-items: end; }
+.tail > * { grid-area: 1 / 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; transition: opacity 160ms ease; }
+.says { opacity: 0; }
+.cap span { white-space: nowrap; }
+.cap .med { overflow: hidden; text-overflow: ellipsis; }
+.leaf { background: var(--sheet); }
+.mini { width: calc(var(--page) * 1px); padding: var(--pad-top) var(--pad) 0; transform-origin: 0 0; pointer-events: none; }
+.mini img { background: var(--hover); }
+.over { position: absolute; inset: 0; border-radius: 12px; }
+.over::after { content: ''; position: absolute; inset: 100% 0 -36px; }
+.row[data-wall] .over::after { display: none; }
+.when { position: absolute; left: 0; top: 0; font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; pointer-events: none; opacity: 0; }
+/* Pointing at a word in the sentence shows which pieces it means. */
+.stage[data-show='work'] .leaf, .stage[data-show='essay'] .pic { opacity: 0.18; }
+
+.top { position: fixed; z-index: 4; left: 56px; top: 38px; font-size: 22px; line-height: 34px; letter-spacing: -0.018em; font-weight: 500; pointer-events: none; }
+.top a, .top button { pointer-events: auto; }
+.top h1 { max-width: calc(100vw - 260px); text-wrap: balance; }
+.top .link { text-underline-offset: 4px; }
+.kinds { display: flex; align-items: center; gap: 9px; }
+.kind { display: inline-flex; align-items: center; gap: 11px; letter-spacing: inherit; font-weight: 500; transition: opacity 200ms ease, transform 160ms var(--ease-out); }
+.kind:active { transform: scale(0.97); }
+.kinds[data-only='work'] .kind[data-kind='essay'], .kinds[data-only='essay'] .kind[data-kind='work'], .kinds[data-only]:not([data-only='']) .and { opacity: 0.38; }
+.word { text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 5px; transition: text-decoration-color 160ms ease; }
+.kind[aria-pressed='true'] .word { text-decoration-color: currentColor; }
+.pile { position: relative; display: inline-block; width: 46px; height: 28px; }
+.pile > * { position: absolute; left: 7px; top: 3px; width: 32px; height: 22px; object-fit: cover; border-radius: 4px; box-shadow: 0 0 0 1.5px var(--bg); transform: translateX(calc(var(--k) * 5px)) rotate(calc(var(--k) * 7deg)); transition: transform 320ms cubic-bezier(0.34, 1.4, 0.5, 1); }
+.pile.pages { width: 38px; }
+.pages > * { left: 9px; top: 1px; width: 20px; height: 26px; padding: 3px 3px 0; background: light-dark(#fff, #2b2b28); box-shadow: 0 0 0 1px light-dark(#d9d8d3, #4a4a45); }
+.pages img { width: 100%; height: 10px; object-fit: cover; border-radius: 1.5px; }
+.pages > *::after { content: ''; display: block; height: 7px; margin-top: 2px; background: repeating-linear-gradient(var(--soft) 0 1px, transparent 1px 3px); opacity: 0.55; }
+@media (hover: hover) and (pointer: fine) {
+  .kind:hover .word { text-decoration-color: currentColor; }
+  .kind:hover .pile > * { transform: translate(calc(var(--k) * 11px), calc(var(--k) * var(--k) * 2px - 3px)) rotate(calc(var(--k) * 12deg)) scale(1.12); }
+  .row[data-wall] .item:hover { z-index: 2; }
+  .row[data-wall] .item:hover .pic, .row[data-wall] .item:hover .leaf { transform: scale(1.09); }
+  .row[data-wall] .item:active .pic, .row[data-wall] .item:active .leaf { transform: scale(1.05); }
+}
+.links { position: fixed; z-index: 4; right: 56px; top: 43px; display: flex; gap: 18px; }
+
+/* Every piece as a tick: tall for work, low for writing. */
+.foot { position: fixed; z-index: 4; left: 56px; right: 56px; bottom: 0; display: flex; justify-content: center; pointer-events: none; }
+.foot > * { pointer-events: auto; }
+.strip { display: flex; gap: 14px; padding: 14px 16px calc(24px + env(safe-area-inset-bottom)); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; font-size: 12px; line-height: 16px; }
+.strip:focus-visible { outline-offset: -6px; }
+.ticks { display: flex; align-items: flex-end; height: 28px; margin-bottom: 7px; }
+.tick { display: flex; justify-content: center; align-items: flex-end; width: var(--step, 11px); height: 28px; opacity: 0.3; transform-origin: 50% 100%; will-change: transform, opacity; }
+.tick::after { content: ''; width: 2px; border-radius: 1px; background: var(--ink); }
+.tick.tall::after { height: 18px; }
+.tick.low::after { height: 9px; }
+.year > span { display: block; padding-left: 4px; font-variant-numeric: tabular-nums; }
+.hint { position: fixed; z-index: 5; left: 0; top: 0; padding: 3px 9px; border-radius: 7px; font-size: 12px; line-height: 18px; background: var(--ink); color: var(--bg); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 125ms ease; }
+.hint.on { opacity: 1; }
+.top, .links, .foot { transition: opacity 180ms ease; }
+.top[data-away], .links[data-away], .foot[data-away] { opacity: 0; pointer-events: none; }
+[data-away] > *, [data-away] .kind { pointer-events: none; }
+
+.view[hidden], .read[hidden] { display: none; }
+.view, .read { position: fixed; inset: 0; z-index: 60; }
+.view { --soft: color-mix(in srgb, var(--ink) 78%, transparent); --line: color-mix(in srgb, var(--ink) 40%, transparent); color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: none; cursor: zoom-out; }
+.view[data-held] { cursor: grabbing; }
+.about { position: absolute; left: 56px; top: 50%; width: 200px; transform: translateY(-50%); cursor: auto; user-select: text; -webkit-user-select: text; }
+.about .people { margin: 20px 0; font-size: 14px; }
+.about .people:empty { margin: 10px 0; }
+.people span { display: block; }
+.about, .close { opacity: 0; transition: opacity 120ms ease; }
+.view[data-on] .about, .view[data-on] .close, .read[data-on] .close { opacity: 1; transition: opacity 240ms ease 120ms; }
+.close { position: absolute; top: 32px; right: 46px; padding: 8px 10px; }
+/* An essay is a page lying on its cover's colour. camera.ts glues it to its place in the row while it opens and closes. */
+.shade { position: absolute; inset: 0; cursor: zoom-out; user-select: none; -webkit-user-select: none; }
+.view[data-now] *, .read[data-now] * { transition: none !important; }
+.sheet { position: absolute; top: var(--drop); left: calc(50% - var(--page) * 0.5px); width: calc(var(--page) * 1px); padding: var(--pad-top) var(--pad) 160px; overflow-y: auto; overscroll-behavior: none; scrollbar-width: none; background: var(--sheet); outline: none; transform-origin: 0 0; border-radius: 22px 22px 0 0; will-change: transform; }
+.sheet::-webkit-scrollbar { display: none; }
+.read .close { color: var(--ink); }
+
+/* The same page in the row and when open: cover to the edges, a real title, your summary, then the text. */
+.pg { display: flex; flex-direction: column; }
+.pg > * { min-width: 0; }
+.pg-cover { order: -1; flex: none; width: calc(100% + 2 * var(--pad)); max-width: none; max-height: calc(var(--page) * 0.62px); margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad)) 44px; border-radius: 0; }
+.pg-title { font-size: 46px; line-height: 1.06; font-weight: 650; letter-spacing: -0.036em; }
+.pg-sum { display: block; margin-top: 16px; font-size: 21px; line-height: 1.42; letter-spacing: -0.012em; text-wrap: pretty; }
+.pg-date { margin-top: 18px; font-size: 14px; }
+.pg .prose { margin-top: 40px; font-size: 17.5px; line-height: 1.68; letter-spacing: -0.006em; }
+.pg .prose > * { margin-inline: 0; padding-inline: 0; }
+.pg .prose > *:not(pre):hover, .pg .prose > *:focus-visible { background: none; }
+.pg .prose p, .pg .prose li { font-size: inherit; line-height: inherit; text-wrap: pretty; }
+.pg .prose h1, .pg .prose h2 { font-size: 27px; line-height: 1.18; letter-spacing: -0.026em; margin: 2em 0 0.1em; }
+.pg .prose h3 { font-size: 20px; line-height: 1.25; letter-spacing: -0.018em; margin: 1.8em 0 0; }
+.pg .prose h4 { font-size: 17.5px; }
+.pg .prose > :first-child { margin-top: 0; }
+.pg .prose :is(a:not(.anchor), .lk) { color: var(--ink); background: none; padding: 0; border-radius: 0; transform: none; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 32%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color 160ms ease; }
+.pg .prose .lk { font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .pg .prose a:not(.anchor):hover { text-decoration-color: currentColor; } }
+.pg .prose blockquote { margin: 1.7em 0; padding: 0 0 0 22px; border-left-width: 2px; font-size: 21px; line-height: 1.45; letter-spacing: -0.014em; }
+.pg .prose code::before, .pg .prose code::after { content: none; }
+.pg .prose code { font-size: 0.86em; }
+.pg .prose img { border-radius: 10px; margin: 1.8em 0; }
+.pg .prose figure pre { margin-top: 0; }
+.more { display: flex; align-items: center; gap: 18px; margin-top: 88px; padding: 14px; border-radius: 16px; background: var(--hover); transition: transform 160ms var(--ease-out), background 160ms ease; }
+.more:active { transform: scale(0.985); }
+@media (hover: hover) and (pointer: fine) { .more:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); } }
+.more img { flex: none; width: 108px; height: 76px; object-fit: cover; border-radius: 8px; }
+.more span { display: block; }
+.more .med { font-size: 20px; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
+.more .soft { margin-bottom: 3px; font-size: 14px; }
+.more:not(:has(img)) { padding: 20px 24px; }
+
+/* No room beside the page: it starts lower, and Close sits above it, in line with its edge. camera.ts knows the same drop. */
+@media (min-width: 761px) and (max-width: 960px) {
+  :root { --drop: 60px; }
+  .read .close { top: 10px; right: calc(50% - var(--page) * 0.5px + 8px); }
+}
+
+@media (max-width: 760px) {
+  :root { --page: 390; --pad: 24px; --pad-top: 72px; --drop: 0px; }
+  .top { left: 22px; right: 22px; top: 20px; font-size: 19px; line-height: 27px; }
+  .top h1 { max-width: none; }
+  .kinds { gap: 7px; margin-top: 4px; }
+  .kind { gap: 7px; min-height: 40px; }
+  .links { top: auto; right: auto; left: 22px; bottom: calc(92px + env(safe-area-inset-bottom)); font-size: 14px; }
+  .foot { left: 0; right: 0; }
+  .strip { gap: 9px; padding-inline: 12px; font-size: 11px; }
+  .year > span { padding-left: 1px; }
+  .sheet { padding-bottom: 120px; }
+  .read .close { color-scheme: inherit !important; background: color-mix(in srgb, var(--ink) 10%, var(--sheet)); border-radius: 99px; padding: 6px 14px; }
+  .pg-title { font-size: 34px; }
+  .pg-sum { margin-top: 12px; font-size: 18px; }
+  .pg-date { margin-top: 14px; }
+  .pg-cover { margin-bottom: 28px; }
+  .pg .prose { margin-top: 30px; font-size: 17px; }
+  .pg .prose h1, .pg .prose h2 { font-size: 23px; }
+  .pg .prose blockquote { font-size: 19px; padding-left: 18px; }
+  .more { margin-top: 64px; }
+  .more img { width: 84px; height: 64px; }
+  .more .med { font-size: 17px; }
+  .about { left: 22px; right: 22px; width: auto; top: var(--under); transform: none; }
+  .close { top: 14px; right: 12px; }
+}
+@media (max-width: 380px) { .top { font-size: 17px; line-height: 25px; } .word { white-space: nowrap; } }
+@media (max-width: 350px) { .pile { display: none; } .strip { gap: 4px; padding-inline: 8px; } }
+@media (prefers-reduced-motion: reduce) { .pile > *, .pic, .leaf { transition: none; } }

@@ -1,275 +1,105 @@
 ---
-import NotionLayout from '@/layouts/NotionLayout.astro';
-import Mention from '@/components/Mention.astro';
+import Site from '@/layouts/Site.astro';
+import { row, essays } from '@/data/proto';
 
-const requestedPath = Astro.url.pathname;
+const small = (src: string) => src.replace('/p/', '/p/s/');
+const pile = ['Design System', 'Surf', 'Math Shorts'].map((t) => row.find((p) => p.shot?.title === t)!.shot!);
+const sheets = ['2024', '2025', 'gradients'].map((s) => essays.find((e) => e.slug === s)!);
+const projectCount = row.length - essays.length;
 ---
+<Site title="404" description="Page not found." noindex>
+  <div class="missing">
+    <header class="top">
+      <h1><a class="link" href="/">Cristian Crețu</a> <span class="soft">doesn't have a page at <span class="at" data-path>this address</span>.</span></h1>
+      <p class="kinds">
+        <a class="kind" href="/projects"><span class="pile" aria-hidden="true">{pile.map((s, k) => <img src={small(s.still)} alt="" draggable="false" decoding="async" style={`--k:${k - 1}`} />)}</span><span class="word">{projectCount} projects</span></a>
+        <span class="soft and">and</span>
+        <a class="kind" href="/writing"><span class="pile pages" aria-hidden="true">{sheets.map((e, k) => <span style={`--k:${k - 1}`}><img src={small(e.cover!.src)} alt="" draggable="false" decoding="async" /></span>)}</span><span class="word">{essays.length} essays</span></a>
+      </p>
+    </header>
 
-<NotionLayout title="404" description="page not found">
-  <a class="page-back" href="/"><span class="back-arrow" aria-hidden="true">↩</span>Index</a>
-  <div class="doc-title">
-    404<span class="age">, not found</span>
-  </div>
-  <p class="index-sub">
-    you tried <code class="tried-path">{requestedPath}</code>. this page doesn't exist (yet). try one of these.
-  </p>
+    <p class="soft links"><a class="link" href="https://x.com/cristicrtu">X</a><a class="link" href="https://github.com/cristicretu">GitHub</a></p>
 
-  <div class="node has-children open" data-node>
-    <div class="row has-children" tabindex="0">
-      <span class="bullet-cell">
-        <span class="bullet"></span>
-        <span class="caret" aria-hidden>
-          <svg viewBox="0 0 8 8" fill="none">
-            <path d="M2 1l4 3-4 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+    <main class="stage">
+      <a class="card" href="/" aria-label="404, go back home">
+        <span class="blank">
+          <span class="num">404</span>
+          <span class="sub soft">Nothing here</span>
+          <span class="lines" aria-hidden="true"><i></i><i></i><i></i></span>
         </span>
-      </span>
-      <span class="label">where to next</span>
-    </div>
-    <div class="children">
-      <div class="node" data-node>
-        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label"><Mention href="/">the meadow</Mention></span></div>
-      </div>
-      <div class="node" data-node>
-        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label"><Mention href="/writing">writing</Mention></span></div>
-      </div>
-      <div class="node" data-node>
-        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label"><Mention href="/resources">resources</Mention></span></div>
-      </div>
-    </div>
+        <span class="cap">
+          <span class="med">404</span>
+          <span class="tail soft"><span>Not found</span><span class="go">Back home</span></span>
+        </span>
+      </a>
+    </main>
   </div>
+</Site>
 
-  <div class="write-row" aria-hidden>
-    <span class="ghost-bullet"></span>
-    <span><span class="caret-blink"></span></span>
-  </div>
-</NotionLayout>
+<script>
+  const el = document.querySelector<HTMLElement>('[data-path]');
+  const path = location.pathname;
+  if (el && path && path !== '/404' && path !== '/404.html') el.textContent = path;
+</script>
 
-<style is:global>
-  /* Outliner-specific styles, copied verbatim from src/pages/writing/index.astro */
-  .doc-title {
-    font-size: 24px;
-    font-weight: 500;
-    letter-spacing: -0.022em;
-    line-height: 1.3;
-    padding: 0 0 14px;
-    color: var(--notion-ink);
-    cursor: text;
-    font-feature-settings: 'kern' 1, 'cv11', 'ss01';
-    font-kerning: normal;
-  }
-  .doc-title .age {
-    color: var(--notion-faint);
-    font-weight: 400;
-    line-height: 1.4;
-  }
+<style>
+  :global(:root) { --bg: light-dark(#f3f3f1, #111110); --sheet: light-dark(#ffffff, #1c1c1a); }
+  :global(html), :global(body) { height: 100%; overflow: hidden; }
+  .missing { position: relative; height: 100dvh; display: grid; place-items: center; }
 
-  .index-sub {
-    color: var(--notion-muted);
-    max-width: 540px;
-    font-size: 15px;
-    line-height: 1.65;
-    margin: 0 0 32px;
-  }
+  .top { position: fixed; z-index: 4; left: 56px; top: 38px; font-size: 22px; line-height: 34px; letter-spacing: -0.018em; font-weight: 500; }
+  .top h1 { max-width: calc(100vw - 260px); text-wrap: balance; }
+  .top .link { text-underline-offset: 4px; }
+  .at { color: var(--ink); word-break: break-word; }
 
-  .index-sub code,
-  .tried-path {
-    /* mono dropped per voice — sans throughout */
-    font-size: 12.5px;
-    background: var(--notion-tint-strong, rgba(24, 24, 27, 0.06));
-    color: var(--notion-ink);
-    padding: 1px 6px;
-    border-radius: 4px;
-  }
+  .kinds { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .kind { display: inline-flex; align-items: center; gap: 11px; letter-spacing: inherit; font-weight: 500; transition: opacity 200ms ease, transform 160ms var(--ease-out); }
+  .kind:active { transform: scale(0.97); }
+  .word { text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 5px; transition: text-decoration-color 160ms ease; }
+  .pile { position: relative; display: inline-block; width: 46px; height: 28px; }
+  .pile > * { position: absolute; left: 7px; top: 3px; width: 32px; height: 22px; object-fit: cover; border-radius: 4px; box-shadow: 0 0 0 1.5px var(--bg); transform: translateX(calc(var(--k) * 5px)) rotate(calc(var(--k) * 7deg)); transition: transform 320ms cubic-bezier(0.34, 1.4, 0.5, 1); }
+  .pile.pages { width: 38px; }
+  .pages > * { left: 9px; top: 1px; width: 20px; height: 26px; padding: 3px 3px 0; background: light-dark(#fff, #2b2b28); box-shadow: 0 0 0 1px light-dark(#d9d8d3, #4a4a45); }
+  .pages img { width: 100%; height: 10px; object-fit: cover; border-radius: 1.5px; }
+  .pages > *::after { content: ''; display: block; height: 7px; margin-top: 2px; background: repeating-linear-gradient(var(--soft) 0 1px, transparent 1px 3px); opacity: 0.55; }
 
-  .node {
-    position: relative;
-  }
+  .links { position: fixed; z-index: 4; right: 56px; top: 43px; display: flex; gap: 18px; }
 
-  .row {
-    position: relative;
-    display: grid;
-    grid-template-columns: 18px 1fr;
-    column-gap: 12px;
-    align-items: flex-start;
-    padding: 2px 8px 2px 0;
-    border-radius: 4px;
-    cursor: text;
-    font-size: 15px;
-    line-height: 1.7;
-    transition: background 140ms ease;
-    max-width: 580px;
-  }
+  .stage { display: grid; place-items: center; padding: 120px 24px 64px; }
+  .card { position: relative; display: block; width: min(330px, 74vw); aspect-ratio: 0.78; }
+  .blank { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; padding: 34px 30px; border-radius: 12px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--edge); transition: transform 200ms var(--ease-out); }
+  .num { font-size: 42px; line-height: 1.05; font-weight: 600; letter-spacing: -0.036em; font-variant-numeric: tabular-nums; }
+  .sub { margin-top: 10px; font-size: 15px; line-height: 1.45; }
+  .lines { display: flex; flex-direction: column; gap: 11px; margin-top: 32px; }
+  .lines i { display: block; height: 9px; border-radius: 3px; background: var(--hover); }
+  .lines i:nth-child(1) { width: 88%; }
+  .lines i:nth-child(2) { width: 72%; }
+  .lines i:nth-child(3) { width: 46%; }
 
-  .row.has-children {
-    cursor: pointer;
-    transition:
-      background var(--dur-quick, 140ms) ease,
-      transform var(--dur-quick, 140ms) var(--ease-out-soft, ease);
-  }
-  .row.has-children:active { transform: scale(0.997); }
-  .row:focus-visible {
-    outline: none;
-    background: var(--notion-row-focus);
-  }
-  .row:focus-visible::before {
-    content: '';
-    position: absolute;
-    left: -14px;
-    top: 4px;
-    bottom: 4px;
-    width: 2px;
-    background: var(--notion-ink);
-    border-radius: 1px;
-  }
-
-  .bullet-cell {
-    position: relative;
-    width: 18px;
-    height: 24px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    cursor: pointer;
-  }
-  .bullet {
-    display: block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--notion-ink);
-    flex-shrink: 0;
-    box-sizing: border-box;
-    transition:
-      opacity 160ms ease,
-      transform 140ms var(--ease-out-soft);
-  }
-  .bullet-cell:active .bullet {
-    transform: scale(0.7);
-    transition: transform 100ms var(--ease-out-soft, ease);
-  }
-
-  .node.has-children:not(.open) > .row > .bullet-cell > .bullet {
-    background: transparent;
-    border: 1.5px solid var(--notion-ink);
-    width: 9px;
-    height: 9px;
-  }
-
-  .caret {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    opacity: 0;
-    color: var(--notion-faint);
-    transition: opacity 160ms ease;
-    pointer-events: none;
-  }
-  .caret svg {
-    width: 8px;
-    height: 8px;
-    display: block;
-    transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  .node.open > .row > .bullet-cell > .caret svg { transform: rotate(90deg); }
-
-  .label {
-    min-width: 0;
-    color: var(--notion-ink);
-  }
-  .label .meta {
-    color: var(--notion-faint);
-    font-weight: 400;
-    padding-left: 8px;
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    /* mono dropped per voice — sans throughout */
-  }
-  .node.has-children:not(.open) > .row > .label > .count {
-    opacity: 1;
-    transform: translateX(0);
-  }
-
-  .children {
-    position: relative;
-    margin-left: 26px;
-    padding-left: 0;
-    overflow: hidden;
-    transition:
-      max-height 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
-      opacity 220ms ease;
-  }
-  .node:not(.open) > .children {
-    max-height: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .node.open > .children {
-    max-height: 2400px;
-    opacity: 1;
-  }
-
-  .write-row {
-    position: relative;
-    display: grid;
-    grid-template-columns: 18px 1fr;
-    column-gap: 12px;
-    align-items: center;
-    padding: 4px 8px 4px 0;
-    border-radius: 4px;
-    opacity: 0.7;
-    transition: opacity 200ms ease, background 140ms ease;
-  }
-  .ghost-bullet {
-    width: 18px;
-    height: 24px;
-    display: grid;
-    place-items: center;
-  }
-  .ghost-bullet::before {
-    content: '';
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    border: 1px dashed var(--notion-dim);
-    box-sizing: border-box;
-  }
+  .cap { position: absolute; top: 100%; left: 0; right: 0; display: flex; justify-content: space-between; gap: 16px; padding-top: 12px; font-size: 14px; }
+  .tail { display: grid; justify-items: end; }
+  .tail > * { grid-area: 1 / 1; transition: opacity 160ms ease; }
+  .go { opacity: 0; color: var(--ink); }
 
   @media (hover: hover) and (pointer: fine) {
-    .row:hover { background: var(--notion-row-hover); }
-    .row:hover .bullet { transform: scale(1.4); }
-    .node.has-children > .row:hover > .bullet-cell > .bullet { opacity: 0; }
-    .node.has-children > .row:hover > .bullet-cell > .caret { opacity: 1; }
-    .write-row:hover { background: var(--notion-row-hover); opacity: 1; }
+    .kind:hover .word { text-decoration-color: currentColor; }
+    .kind:hover .pile > * { transform: translate(calc(var(--k) * 11px), calc(var(--k) * var(--k) * 2px - 3px)) rotate(calc(var(--k) * 12deg)) scale(1.12); }
+    .card:hover .blank { transform: scale(1.012); }
+    .card:hover .tail > :first-child { opacity: 0; }
+    .card:hover .go { opacity: 1; }
   }
+  .card:active .blank { transform: scale(0.985); }
+
+  @media (max-width: 760px) {
+    .top { left: 22px; right: 22px; top: 20px; font-size: 19px; line-height: 27px; }
+    .top h1 { max-width: none; }
+    .kinds { gap: 7px; margin-top: 4px; }
+    .kind { gap: 7px; min-height: 40px; }
+    .links { top: auto; right: auto; left: 22px; bottom: calc(24px + env(safe-area-inset-bottom)); font-size: 14px; }
+    .card { width: min(270px, 70vw); }
+    .blank { padding: 26px 24px; }
+    .num { font-size: 34px; }
+  }
+  @media (max-width: 350px) { .pile { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .pile > *, .blank { transition: none; } }
 </style>
-
-<script is:inline>
-  (function init() {
-    function wire() {
-      /* fold / unfold for outliner parents */
-      const parents = document.querySelectorAll('.node.has-children');
-      parents.forEach(function (node) {
-        if (node.dataset.wired) return;
-        node.dataset.wired = '1';
-        const row = node.querySelector(':scope > .row');
-        if (!row) return;
-        row.addEventListener('click', function (e) {
-          if (e.target && e.target.closest && e.target.closest('a')) return;
-          node.classList.toggle('open');
-        });
-        row.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            node.classList.toggle('open');
-          }
-        });
-      });
-    }
-
-    wire();
-    document.addEventListener('astro:after-swap', wire);
-  })();
-</script>

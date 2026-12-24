@@ -1,0 +1,121 @@
+{
+ "diri": {
+  "w": 1720,
+  "h": 1084,
+  "tone": "#1c1c19",
+  "dark": true,
+  "clip": true
+ },
+ "penflow": {
+  "w": 1540,
+  "h": 1000,
+  "tone": "#111111",
+  "dark": true,
+  "clip": true
+ },
+ "agents": {
+  "w": 1600,
+  "h": 901,
+  "tone": "#f7f7f7",
+  "dark": false,
+  "clip": false
+ },
+ "family": {
+  "w": 1600,
+  "h": 1397,
+  "tone": "#565c5f",
+  "dark": true,
+  "clip": false
+ },
+ "surf": {
+  "w": 1600,
+  "h": 920,
+  "tone": "#95c7f8",
+  "dark": false,
+  "clip": false
+ },
+ "eyeballing": {
+  "w": 1436,
+  "h": 1822,
+  "tone": "#000000",
+  "dark": true,
+  "clip": false
+ },
+ "driving": {
+  "w": 1600,
+  "h": 1079,
+  "tone": "#2a2a2a",
+  "dark": true,
+  "clip": false
+ },
+ "knob": {
+  "w": 1600,
+  "h": 670,
+  "tone": "#ffffff",
+  "dark": false,
+  "clip": false
+ },
+ "horizon": {
+  "w": 1600,
+  "h": 984,
+  "tone": "#ebeaef",
+  "dark": false,
+  "clip": false
+ },
+ "meshgrad": {
+  "w": 1200,
+  "h": 630,
+  "tone": "#25253f",
+  "dark": true,
+  "clip": false
+ },
+ "pointer": {
+  "w": 1270,
+  "h": 1550,
+  "tone": "#ffd043",
+  "dark": false,
+  "clip": false
+ },
+ "optima": {
+  "w": 1600,
+  "h": 925,
+  "tone": "#ffffff",
+  "dark": false,
+  "clip": false
+ },
+ "ds": {
+  "w": 1546,
+  "h": 1270,
+  "tone": "#efefef",
+  "dark": false,
+  "clip": false
+ },
+ "flip": {
+  "w": 360,
+  "h": 506,
+  "tone": "#9a8373",
+  "dark": false,
+  "clip": true
+ },
+ "cosmic": {
+  "w": 358,
+  "h": 506,
+  "tone": "#f3fbf4",
+  "dark": false,
+  "clip": true
+ },
+ "kepaia": {
+  "w": 800,
+  "h": 504,
+  "tone": "#85896e",
+  "dark": false,
+  "clip": true
+ },
+ "light": {
+  "w": 800,
+  "h": 540,
+  "tone": "#191811",
+  "dark": true,
+  "clip": true
+ }
+}

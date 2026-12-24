@@ -1,0 +1,95 @@
+/* Stat cards for the 2022-2025 year-in-review essays. Loaded only on those essays. */
+.prose .my-4 { margin-top: 1rem; margin-bottom: 1rem; }
+.prose .my-6 { margin-top: 1.5rem; margin-bottom: 1.5rem; }
+.prose .my-8 { margin-top: 2rem; margin-bottom: 2rem; }
+.prose .mt-1 { margin-top: 0.25rem; }
+.prose .mb-2 { margin-bottom: 0.5rem; }
+.prose .p-4 { padding: 1rem; }
+.prose .p-6 { padding: 1.5rem; }
+
+.prose .relative { position: relative; }
+.prose .absolute { position: absolute; }
+.prose .inset-0 { inset: 0; }
+.prose .overflow-hidden { overflow: hidden; }
+.prose .cursor-pointer { cursor: pointer; }
+
+.prose .flex { display: flex; }
+.prose .flex-col { flex-direction: column; }
+.prose .grid { display: grid; }
+.prose .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.prose .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.prose .col-span-2 { grid-column: span 2 / span 2; }
+.prose .col-span-3 { grid-column: span 3 / span 3; }
+.prose .items-center { align-items: center; }
+.prose .items-baseline { align-items: baseline; }
+.prose .justify-center { justify-content: center; }
+.prose .gap-2 { gap: 0.5rem; }
+.prose .gap-3 { gap: 0.75rem; }
+.prose .gap-4 { gap: 1rem; }
+.prose .gap-6 { gap: 1.5rem; }
+.prose .space-y-0\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.125rem; }
+
+.prose .w-full { width: 100%; }
+.prose .w-1\/2 { width: 50%; }
+.prose .w-1\/3 { width: 33.333333%; }
+.prose .w-2\/3 { width: 66.666667%; }
+.prose .h-full { height: 100%; }
+.prose .h-20 { height: 5rem; }
+.prose .h-28 { height: 7rem; }
+.prose .h-32 { height: 8rem; }
+.prose .h-64 { height: 16rem; }
+
+.prose .rounded-lg { border-radius: 0.5rem; }
+.prose .border { border-width: 1px; border-style: solid; }
+.prose .border-neutral-200 { border-color: #e5e5e5; }
+.prose .border-neutral-800 { border-color: #262626; }
+
+.prose .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.prose .font-semibold { font-weight: 600; }
+.prose .text-center { text-align: center; }
+.prose .text-xs { font-size: 0.75rem; line-height: 1rem; }
+.prose .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+.prose .text-base { font-size: 1rem; line-height: 1.5rem; }
+.prose .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+.prose .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+
+.prose .text-white { color: #ffffff; }
+.prose .text-gray-100 { color: #f3f4f6; }
+.prose .text-neutral-400 { color: #a3a3a3; }
+.prose .text-neutral-500 { color: #737373; }
+.prose .text-neutral-600 { color: #525252; }
+.prose .text-neutral-900 { color: #171717; }
+
+.prose .bg-neutral-50 { background-color: #fafafa; }
+.prose .bg-neutral-900 { background-color: #171717; }
+.prose .bg-indigo-400 { background-color: #818cf8; }
+.prose .bg-orange-500 { background-color: #f97316; }
+.prose .bg-pink-500 { background-color: #ec4899; }
+.prose .bg-green-500 { background-color: #22c55e; }
+.prose .bg-\[\#1DB954\] { background-color: #1DB954; }
+.prose .bg-\[\#C4150C\] { background-color: #C4150C; }
+.prose .bg-\[\#214D72\] { background-color: #214D72; }
+.prose .bg-\[\#171515\] { background-color: #171515; }
+.prose .bg-\[\#00acee\] { background-color: #00acee; }
+
+.prose .opacity-0 { opacity: 0; }
+.prose .opacity-70 { opacity: 0.7; }
+.prose .blur-sm { filter: blur(4px); }
+.prose .transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+.prose .duration-300 { transition-duration: 300ms; }
+
+@media (prefers-color-scheme: dark) {
+  .prose .dark\:bg-neutral-900 { background-color: #171717; }
+  .prose .dark\:border-neutral-800 { border-color: #262626; }
+  .prose .dark\:text-neutral-100 { color: #f5f5f5; }
+  .prose .dark\:text-neutral-400 { color: #a3a3a3; }
+}
+
+/* 3D hover flip cards used in 2022, 2023, and 2024 essays */
+.prose .flip-card { perspective: 1000px; }
+.prose .flip-card-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 500ms cubic-bezier(0.23, 1, 0.32, 1); }
+.prose .flip-card:hover .flip-card-inner,
+.prose .flip-card:focus-within .flip-card-inner { transform: rotateY(180deg); }
+.prose .flip-card-front,
+.prose .flip-card-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.prose .flip-card-back { transform: rotateY(180deg); }

@@ -1,0 +1,101 @@
+---
+title: '2026: out of safe mode'
+publishedAt: '2026-12-24'
+summary: '10x output, finishing CS, Greece, Madrid, New York, and outgrowing safe mode'
+image: '/static/images/2026/2026.webp'
+---
+
+import Year from '@/components/Year.astro';
+import Stills from '@/components/Stills.astro';
+
+Last December I ended [2025](/writing/2025) with two predictions: "More vinculum" and "10x the output."
+
+I pushed three commits to vinculum in January and never opened the repo again. Somehow I actually hit the 10x.
+
+2,754 GitHub contributions in 2025 turned into 12,500 this year. 3,877 merged PRs across sixty-something repos. By December I was shipping more in a week than I used to ship in a quarter. And the weirdest part is that the code wasn't even the main thing that happened to me this year.
+
+# The first half: finishing the tutorial
+
+January was the usual UBB winter exam grind. Parallel Graph N-Coloring in C++, MPI, and Metal. Compiler labs. A voice-to-text team project. Standard university stuff you do because you're six months away from the piece of paper and it would be dumb to quit at 90%.
+
+In February I started my bachelor's thesis and built the first working version of **Pathfinder** in a week: an indoor navigation aid for blind users running completely offline on an iPhone and AirPods Pro. LiDAR fused with Depth Anything V2, RANSAC floor estimation, a DWA planner, spatial audio. Zero cloud, zero external sensors. On the side I went on a two-week interaction binge and shipped [settings-kit](https://github.com/cristicretu/settings-kit), [penflow](https://penflow.cretu.dev) (animated handwriting from raw glyph contours), [family-taste-skill](https://github.com/cristicretu/family-taste-skill), and a pile of physics toys.
+
+Around March and April, work at [Anara](https://anara.com) started getting seriously gnarly in a good way. Migrated the note editor to PlateJS, started digging into our open-source PDF viewer ([Lector](https://github.com/anaralabs/lector)), and built `code-reviewer` from scratch for a uni project, training and benchmarking a GitHub Action code-review agent end to end.
+
+In May I stopped babysitting one coding agent and started running parallel git worktrees. Output literally doubled overnight. That same month Pathfinder had its real breakthrough. Walking around furnished rooms blindfolded proved that my fancy DWA planner was structurally broken in tight spaces, so I pivoted to a minimum-intervention proximity bumper, bolted FastVLM 0.5B on device, ran an offline eval over ~8,800 recorded frames, and wrote IMU-anchored RANSAC that cut blocked-rate by 34%.
+
+In June I finished the 67-page thesis, wrapped up three years of CS at UBB, shipped the new `anara.com`, and helped Mihai a tiny bit on **Supernova**.
+
+University was done. A couple weeks later we flew to Greece.
+
+# Summer: Greece, Diri, and the curve going vertical
+
+We did an Anara offsite in **Greece** in June/July, and another one back home in **Cluj**. Met someone this summer who ended up being my favorite part of the year.
+
+In July I got fed up with running coding agents inside slow wrappers and started `dirijor` in private. Three weeks and twenty releases later it had a daemon, a CLI, MCP tools, and session resume. On August 4 I deleted the Swift prototype, rewrote the frontend in Rust and GPUI, and open-sourced it as [Diri](https://diri.sh). We ended up hitting 3k users on it.
+
+August was the second phase shift. Worktrees weren't the bottleneck anymore, reviewing was. So I switched to autonomous agent loops: one model builds, another QAs, repeat overnight. Monthly contributions jumped from 740 to 1,460.
+
+In the middle of all that, I built the **Anara iOS app** from zero in SwiftUI and TextKit. Chat-first shell, custom haptic vocabulary, shake-to-record bug reports, VoiceOver, streaming text that doesn't jump around. We launched it in September with a native note editor and 31 languages. Meanwhile Diri exploded to 400+ PRs in a single month, and somewhere between deploys I built a multiplayer office-chair sumo game with rollback netcode.
+
+If you told 2024 me that one person with a laptop and a pile of tokens could ship a native macOS agent workbench, a full iOS app, and a rollback-netcode party game in the same sixty days, I would've laughed at you.
+
+# Autumn: Madrid, New York, and building everything from scratch
+
+Somewhere in the fall I spent a week in **Madrid** and loved it. It was the first time it really hit me how much I'd outgrown my old comfort zone. I also wanted to actually speak Spanish instead of doing Duolingo streaks, so I built **Oído** on my phone: binaural live-call immersion for wired headphones with a Madrid tutor.
+
+Then I spent a month in **New York** (got back November 20). Easily the happiest month of my life so far. Everything in New York moves at the frequency my head already runs at. Walking around Manhattan after shipping code all day rewired how I think about where and how I want to spend my 20s. You don't realize how small your default map is until you actually live somewhere bigger for a month instead of visiting for four days.
+
+While all that was happening off-screen, October and November were the craziest engineering stretch I've ever had. Once orchestrators (agents spawning agents) became my default workflow, I crossed 2,000 contributions in October. At Anara I worked on UI lints, stopped tolerating slow third-party libraries, and wrote our own: a **120fps WebGL PDF engine** (with a Canvas 2D fallback and gliding citation jumps), a **custom Dock engine** that beat Dockview on drag latency, and a **ProseMirror** migration backed by Lean 4 formal proofs. Then in November a friend and I ported Anara desktop to **native Rust** (`zgx` + `lector-native`) in a three-week sprint, complete with an in-app Design Canvas and a Parity Lab that ran Electron and native side by side to score every pixel difference.
+
+On my own time I packaged up all 6 semesters, 27 courses, and 3,600 files of my [UBB repo](https://cristicretu.github.io/ubb) (plus [ubb-schedule](https://ubb-schedule.vercel.app) and the Computer Networks exam app) so future students don't have to suffer through the same broken scripts. I also rebuilt **cretu.dev** as a meadow where every day since 2021 is a flower drawn in code, spent three days writing a local-first Romanian accounting app (`Kerf`) because SAGA makes me sad, and made a [cs2mac](https://github.com/cristicretu/cs2mac) fork so I could still play Counter-Strike 4:3 stretched on Apple Silicon.
+
+# December: DevFest Cluj, rewriting Diri in Odin, and 2,500 contributions
+
+In December I got on stage at **Google Developer Groups DevFest Cluj-Napoca** to run a one-hour hands-on workshop called **[One Engineer, a Team of 30](https://github.com/cristicretu/one-engineer-team-of-30)**.
+
+The premise was simple: no slides about "the future of AI." Every student got one live Cluj transit app (`tram`, written in Lua 5.4 with 20 real seeded bugs), a single compiled binary (`tram-agent` with Lua bundled in WASM), a Cloudflare Worker running hidden grading tests, and a live leaderboard on the projector. Nobody wrote a single line of code by hand. In one hour you climbed the exact five-level ladder I climbed this year: one agent, two agents in worktrees, review loops, orchestrators. Open-sourced the whole kit right after.
+
+In the middle of December I decided to rewrite [Diri in Odin](https://github.com/cristicretu/diri) (`Diri 2.0`), shipped 18 point releases in 12 days, pushed it to 500 concurrent agents, rebuilt its Computer Use stack (lock-free frame rings, session-owned virtual displays, 3-4.7x faster execution), and built `diri-reflex`, a local Apple Neural Engine + Metal visual-motor sidecar.
+
+And because I clearly cannot sit still over the holidays, I wrapped up the last week of the year open-sourcing [design-eng-video](https://github.com/cristicretu/design-eng-video) and `rethink-ui`, and spending December 23-24 writing a Swift + Metal raytraced helmet-cam FPS (`pov`, 232 commits in 48 hours).
+
+# The numbers
+
+<Year />
+
+# Favourite stills
+
+<Stills />
+
+# What actually changed
+
+The cost of producing software just dropped off a cliff. Everybody is arguing on X about whether that means we're doomed or whether it counts as "real engineering." That argument is already boring. The reality is simpler:
+
+- The job moved up four levels in twelve months. Writer -> reviewer -> loop designer -> system designer. If you're still optimizing your typing speed, you're playing the 2023 game.
+- When code is cheap, taste and verification are the whole moat. A reviewer agent is not a test. A Lean proof or a parity score can't be sweet-talked.
+- Stop asking permission from third-party libraries. If the PDF viewer or the dock is holding you back, you can just write a better one in a week now.
+- Your environment sets your ceiling way more than your willpower does. A week in Madrid and a month in New York did more for my ambition than a hundred podcasts.
+- Nobody cares how many commits you had if your actual life is empty.
+
+# What stuck
+
+Notes and quotes I kept coming back to this year:
+
+- A pawn can become anything as long as it keeps moving forward. Forward ever, backward never. The way of victory: never forget you are born to win.
+- No good story happens from things going right. The greatest things in life aren't in the plans, they're in the detours. When you go out there and things inevitably don't go according to plan, remember that's when your movie's plot is just getting interesting. Enjoy it. If you knew the ending it wouldn't be worth the watch.
+- If you don't see opportunities, it's not because they aren't there, it's because your brain isn't wired to notice them. Your mind and reality are one. If you want to change your life, you have to change your mind first.
+- Neuroplasticity requires new environments and new experiences. Literally just leaving your comfort zone is 90% of the work. (My 2027 theme.)
+- Your brain has no limits, your intelligence has no ceiling, and your potential is only as far as you're willing to push the boundaries of what you believe is possible.
+- "Travel is not a reward for working, it's education for living." - Anthony Bourdain
+- You'd rather die moving in faith than rot sitting in fear.
+- "You can't-" I can, I'm insane.
+- If everything around you seems dark, look again. You may be the light.
+
+Thank you to everyone who's been with me through this year. For loving me, putting up with me, having my back on the hard days, late-night deep talks, finishing uni together, gym sessions, clujhouse hangs, ukyo maxxing, padel nights, and everything in between. You know who you are.
+
+## 2027
+
+10x output was fun. Next year is about staying out of safe mode and aiming it at something bigger.
+
+See you in 2027.

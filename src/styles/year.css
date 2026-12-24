@@ -1,0 +1,58 @@
+/* The year in numbers (components/Year.astro). Takes its colour from the text around it. */
+.prose > .yr, .pg .prose > .yr { --dim: color-mix(in srgb, currentColor 58%, transparent); display: block; margin: 56px 0 64px; line-height: 1.4; letter-spacing: -0.01em; background: none; }
+.yr-read { display: grid; container-type: inline-size; font-variant-numeric: tabular-nums; }
+.yr-when, .yr-what { font-size: 16px; line-height: 24px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yr-what { color: inherit; transition: opacity 240ms ease; }
+.yr[data-sum] .yr-what { opacity: 0; transition: none; }
+.yr-n { font-size: min(46px, 10cqi); line-height: 1.22; letter-spacing: -0.036em; white-space: nowrap; }
+.yr-n b { font-weight: 650; }
+.yr-n span { color: var(--dim); font-weight: 500; }
+.yr-plot { position: relative; margin-top: 12px; cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.yr-plot:focus-visible { outline: 2px solid currentColor; outline-offset: 10px; border-radius: 2px; }
+.yr svg { display: block; width: 100%; height: 240px; fill: currentColor; overflow: visible; }
+.yr-dim { opacity: 0.22; }
+.yr-marks { position: relative; height: 5px; margin-top: 5px; }
+.yr-marks i { position: absolute; width: 1.5px; height: 5px; margin-left: -0.75px; background: currentColor; opacity: 0.45; }
+.yr-marks i[data-on] { opacity: 1; }
+.yr-ways { display: flex; margin-top: 12px; font-size: 13px; line-height: 19px; }
+.yr-ways > div { min-width: 0; }
+.yr-ways span { display: block; white-space: nowrap; transition: color 160ms ease; }
+.yr-ways span + span { color: var(--dim); font-variant-numeric: tabular-nums; }
+.yr[data-at] .yr-ways > :not([data-on]) span { color: var(--dim); }
+.yr-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 24px; margin-top: 52px; }
+.yr-facts b { display: block; font-size: 27px; line-height: 34px; font-weight: 650; letter-spacing: -0.026em; font-variant-numeric: tabular-nums; }
+.yr-facts span { display: block; font-size: 14px; line-height: 20px; color: var(--dim); text-wrap: balance; }
+/* Both years on one scale: the full width is every hour there was. */
+.yr-hours { margin-top: 52px; font-size: 14px; line-height: 20px; }
+.yr-hours > div { display: grid; grid-template-columns: 92px 1fr; align-items: center; min-height: 34px; }
+.yr-hours > div > :first-child { margin-top: -6px; }
+.yr-bar { position: relative; display: block; height: 17px; }
+.yr-bar i { position: absolute; left: 0; top: 0; height: 11px; background: currentColor; }
+.yr-bar i + i { top: 14px; height: 2px; opacity: 0.4; }
+.yr-bar span { position: absolute; top: -4px; padding-left: 10px; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.prose .yr-hours p { margin: 14px 0 0; font-size: 13px; line-height: 19px; color: var(--dim); }
+
+/* Rows fill themselves: each still takes width by its shape, so every row ends up one height (components/Stills.astro). */
+.prose > .st, .pg .prose > .st { display: flex; flex-wrap: wrap; gap: 4px; margin: 28px calc(-1 * var(--pad, 0px)) 72px; padding: 0; background: none; border-radius: 0; }
+.st-i { position: relative; flex: calc(var(--r) * 100) 1 calc(var(--r) * 296px); aspect-ratio: var(--r); padding: 0; border: 0; overflow: hidden; cursor: zoom-in; }
+.prose .st .st-i img { position: absolute; inset: -0.5px; display: block; width: calc(100% + 1px); height: calc(100% + 1px); max-width: none; margin: 0; border: 0; border-radius: 0; box-shadow: none; outline: 0; object-fit: cover; }
+.st-i:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; z-index: 1; }
+.st-box { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: #f4f4f2; cursor: zoom-out; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
+.st-box::backdrop { background: none; }
+.st-back { position: absolute; inset: 0; background: #0c0c0b; }
+.st-big { position: absolute; max-width: none; transform-origin: 0 0; object-fit: cover; will-change: transform; }
+.st-says { position: absolute; left: 0; right: 0; margin: 0; display: flex; justify-content: center; gap: 10px; font-size: 14px; line-height: 20px; }
+.st-says span:last-child { opacity: 0.6; }
+.st-says span:empty { display: none; }
+
+@media (max-width: 760px) {
+  .yr svg { height: 170px; }
+  .yr-ways { font-size: 11.5px; line-height: 17px; }
+  .yr-facts { gap: 24px 16px; margin-top: 44px; }
+  .yr-hours { margin-top: 44px; font-size: 13px; }
+  .yr-hours > div { grid-template-columns: 74px 1fr; }
+  .yr-bar span { padding-left: 7px; font-size: 12px; }
+  .st-i { flex-basis: calc(var(--r) * 216px); }
+  .yr-facts b { font-size: 23px; line-height: 30px; }
+}
+@media (max-width: 350px) { .yr-ways { font-size: 10px; letter-spacing: -0.035em; } }

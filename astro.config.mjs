@@ -1,7 +1,5 @@
 import mdx from '@astrojs/mdx';
-import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
-import tailwind from '@astrojs/tailwind';
 import { defineConfig } from 'astro/config';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypePrettyCode from 'rehype-pretty-code';
@@ -49,11 +47,17 @@ const rehypePrettyCodeOptions = {
 
 export default defineConfig({
   site: 'https://cretu.dev',
-  // Work lives in the meadow's month cards now.
-  redirects: { '/work': '/' },
+  build: {
+    inlineStylesheets: 'always',
+  },
+  redirects: {
+    '/work': '/projects',
+    '/about': '/',
+    '/resources': '/',
+    '/portrait': '/',
+    '/p/5': '/',
+  },
   integrations: [
-    tailwind(),
-    react(),
     mdx(),
     sitemap(),
   ],

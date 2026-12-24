@@ -1,7 +1,7 @@
 {
   "name": "Cristian Crețu",
   "short_name": "cretu.dev",
-  "description": "Developer and designer.",
+  "description": "Design engineer at Anara and head of taste at Diri.",
   "icons": [
     {
       "src": "/static/favicons/android-chrome-192x192.png",
@@ -14,11 +14,10 @@
       "type": "image/png"
     }
   ],
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#f3f3f1",
+  "theme_color": "#f3f3f1",
   "display": "standalone",
   "dir": "ltr",
   "lang": "en-US",
-  "orientation": "portrait-primary",
-  "start_url": "../../index.html"
+  "start_url": "/"
 }

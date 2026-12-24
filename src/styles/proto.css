@@ -1,0 +1,37 @@
+@font-face { font-family: 'Inter'; font-weight: 100 900; font-display: swap; src: url('/static/fonts/inter-site.woff2') format('woff2'); }
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fdfdfc, #111110);
+  --ink: light-dark(#21201c, #eeeeec);
+  --soft: light-dark(#6f6e69, #a3a29c);
+  --line: light-dark(#e3e2de, #31312e);
+  --edge: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
+  --hover: light-dark(rgba(33, 32, 28, 0.045), rgba(238, 238, 236, 0.06));
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --selection: light-dark(#e6e5e0, #3a3a36);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.6 'Inter', system-ui, sans-serif; }
+h1, h2, h3, p, ul, figure { margin: 0; padding: 0; font: inherit; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+img, video { display: block; max-width: 100%; height: auto; }
+::selection { background: var(--selection); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+.soft { color: var(--soft); }
+.med { font-weight: 500; }
+.link { text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color 160ms ease; }
+@media (hover: hover) and (pointer: fine) { .link:hover { text-decoration-color: currentColor; } }
+
+/* An essay as a page */
+.pg-title { font-size: 34px; line-height: 1.14; font-weight: 600; letter-spacing: -0.028em; text-wrap: balance; }
+/* only the camera version shows it */
+.pg-sum { display: none; }
+.pg-date { margin-top: 10px; font-size: 14px; }
+.pg-cover { width: 100%; max-height: 440px; margin-top: 28px; object-fit: cover; border-radius: 10px; }
+.pg .prose { margin-top: 28px; }
+@media (max-width: 760px) { .pg-title { font-size: 28px; } }
