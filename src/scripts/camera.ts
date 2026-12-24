@@ -3,7 +3,7 @@
 import { drawn, plain, reading } from '@/scripts/proto-read';
 type Work = { title: string; says: string; where: string; people: string[]; link: string; tone: string; dark: boolean; cover?: string | null; href?: string; slug?: string };
 type Spot = { x: number; y: number; k: number };
-type Item = { el: HTMLElement; box: HTMLElement; cap: HTMLElement; tick: HTMLElement; video: HTMLVideoElement | null; n: number; r: number; on: boolean; w: number; h: number; c: number; wall: Spot; x: number; y: number; k: number; a: number; from: Spot & { a: number }; wait: number; shown: boolean; near: boolean; ca: number; ta: number };
+type Item = { el: HTMLElement; box: HTMLElement; cap: HTMLElement; tick: HTMLElement; video: HTMLVideoElement | null; n: number; r: number; on: boolean; w: number; h: number; c: number; wall: Spot; x: number; y: number; k: number; a: number; from: Spot & { a: number }; wait: number; shown: boolean; near: boolean; sharp: boolean; ca: number; ta: number };
 type Spring = { x: number; v: number; to: number; w: number; d: number };
 
 const $ = <T extends HTMLElement>(s: string, from: ParentNode = document) => from.querySelector<T>(s)!;
@@ -22,14 +22,15 @@ const view = $('.view'), read = $('.read'), sheet = $('.sheet');
 const ticks = all('.tick'), whens = all('.when');
 const spot = (): Spot => ({ x: 0, y: 0, k: 1 });
 let only = kinds.dataset.only || '';
-const items: Item[] = all('.item').map((el, n) => { const r = Number(el.dataset.r ?? 0); return { el, n, box: $('.pic, .leaf', el), cap: el.querySelector<HTMLElement>(':scope > .cap')!, tick: ticks[n], video: el.querySelector('video'), r, on: !only || (only === 'work') === !!r, w: 0, h: 0, c: 0, wall: spot(), x: 0, y: 0, k: 1, a: 1, from: { ...spot(), a: 1 }, wait: 0, shown: true, near: false, ca: -1, ta: -1 }; });
+const items: Item[] = all('.item').map((el, n) => { const r = Number(el.dataset.r ?? 0); return { el, n, box: $('.pic, .leaf', el), cap: el.querySelector<HTMLElement>(':scope > .cap')!, tick: ticks[n], video: el.querySelector('video'), r, on: !only || (only === 'work') === !!r, w: 0, h: 0, c: 0, wall: spot(), x: 0, y: 0, k: 1, a: 1, from: { ...spot(), a: 1 }, wait: 0, shown: true, near: false, sharp: false, ca: -1, ta: -1 }; });
 
 /* ---- Measuring ---- */
-let list = items, W = 0, H = 0, small = false, pad = 56, gap = 40, max = 0, mid = 0, pitch = 500, pos = 0;
+let list = items, W = 0, H = 0, small = false, pad = 56, gap = 40, max = 0, mid = 0, pitch = 500, pos = 0, curPage = 720;
 function measure() {
   W = row.clientWidth; H = row.clientHeight; small = W <= 760;
   pad = small ? 22 : 56; gap = small ? 16 : 36;
-  document.documentElement.style.setProperty('--page', String(small ? W : 720));
+  const nextPage = small ? W : 720;
+  if (nextPage !== curPage) { curPage = nextPage; document.documentElement.style.setProperty('--page', String(nextPage)); }
   strip.style.setProperty('--step', `${clamp((W - 24 - 9 * (strip.children.length - 1)) / items.length, 5, 11)}px`);
   const a = top.getBoundingClientRect().bottom, b = (small ? links : foot).getBoundingClientRect().top;
   const tall = clamp(H * (small ? 0.46 : 0.54), 180, Math.min(640, b - a - 60));
@@ -168,7 +169,15 @@ function rested() {
 }
 const name = (i: Item) => i.cap.querySelector('.med')!.textContent!;
 /** The small pictures are enough from far away; the real ones load once you're near. */
-function sharpen(i: Item) { for (const m of all<HTMLImageElement>('img[data-src]', i.el)) if (m.offsetWidth) { m.src = m.dataset.src!; m.removeAttribute('data-src'); } }
+function sharpen(i: Item) {
+  if (i.sharp) return;
+  let left = 0;
+  for (const m of all<HTMLImageElement>('img[data-src]', i.el)) {
+    if (m.offsetWidth) { m.src = m.dataset.src!; m.removeAttribute('data-src'); }
+    else left++;
+  }
+  if (!left) i.sharp = true;
+}
 function play() {
   const quiet = calm.matches || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
   for (const i of items) {
@@ -361,7 +370,7 @@ for (const b of all('.kind')) {
 
 /* ---- Opening a project: the camera goes in ---- */
 function place(i: Item) {
-  if (!i.r) { sheetW = small ? W : 720; sheetX = (W - sheetW) / 2; sheetY = small ? 0 : 36; const h = (i.h * sheetW) / i.w; sheetH = Math.max(innerHeight - sheetY, h); sheet.style.height = `${sheetH}px`; Object.assign(box, { x: sheetX, y: sheetY, w: sheetW, h }); return; }
+  if (!i.r) { sheetW = small ? W : 720; sheetX = (W - sheetW) / 2; sheetY = small ? 0 : W <= 960 ? 60 : 36; const h = (i.h * sheetW) / i.w; sheetH = Math.max(innerHeight - sheetY, h); sheet.style.height = `${sheetH}px`; Object.assign(box, { x: sheetX, y: sheetY, w: sheetW, h }); return; }
   const r = i.r;
   const a = small ? 22 : 304, b = innerWidth - (small ? 22 : 56), c = small ? 68 : 72, d = innerHeight - (small ? 250 : 64), w = Math.min(b - a, (d - c) * r), h = w / r;
   Object.assign(box, { w, h, x: a + (b - a - w) / 2, y: c + (d - c - h) / (small ? 3 : 2) }); view.style.setProperty('--under', `${box.y + h + 20}px`);
