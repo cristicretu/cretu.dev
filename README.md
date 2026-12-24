@@ -9,7 +9,7 @@ my corner of the internet. everything i've made and written since 2021, in one r
   </picture>
 </a>
 
-scroll sideways to move through it. pinch out to see all of it at once. press anything to open it, and swipe it away when you're done. arrow keys and esc work too.
+scroll sideways to move through it. pinch out to see all of it at once. press anything to open it, and swipe it away when you're done. arrow keys and esc work too. everything has its own address, like [/writing/2026](https://cretu.dev/writing/2026/) or [/projects/pov](https://cretu.dev/projects/pov/).
 
 ## run it
 
@@ -25,6 +25,7 @@ it's an [astro](https://astro.build) site with no framework on the page, just cs
 
 - `src/scripts/camera.ts`: the row. moving, zooming, opening and closing
 - `src/components/CameraPage.astro` and `src/styles/camera.css`: how it's built and how it looks
+- `src/pages/`: the addresses. each one is the same row, with that piece already open
 - `src/data/work.ts`: the projects
 - `src/content/writing/`: the essays
 - `tools/`: python scripts that make the pictures
@@ -36,15 +37,17 @@ it's an [astro](https://astro.build) site with no framework on the page, just cs
 ```
 python3 tools/essay-tones.py
 python3 tools/thumbs.py
+pnpm build && python3 tools/og.py writing/<name>
 ```
 
-the first one picks the page's colour from the cover, the second makes the small version.
+the first one picks the page's colour from the cover, the second makes the small version, the third makes the picture a shared link shows.
 
 **a project:** add it to `src/data/work.ts`, name its picture in `src/data/proto.ts` and in `tools/plates.py`, then
 
 ```
 python3 tools/plates.py <name>
 python3 tools/thumbs.py
+pnpm build && python3 tools/og.py projects/<name in its address>
 ```
 
 `plates.py` puts every project on the same 8 by 5 card, so a phone app, a website and a game all sit well next to each other. some of the originals only live on my laptop, so you can't remake every card from this repo.

@@ -1,0 +1,8 @@
+---
+/* The few essays with their own drawings bring their own styles. proto-read.ts moves these along with the text. */
+import yearCss from '@/styles/year.css?inline';
+import legacyStatsCss from '@/styles/legacy-stats.css?inline';
+const { slug } = Astro.props as { slug: string };
+---
+{slug === '2026' && <style is:inline data-essay-css="year" set:html={yearCss} />}
+{['2022', '2023', '2024', '2025'].includes(slug) && <style is:inline data-essay-css="legacy-stats" set:html={legacyStatsCss} />}

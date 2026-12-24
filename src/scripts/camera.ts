@@ -356,7 +356,7 @@ for (const b of all('.kind')) {
   b.addEventListener('pointerleave', () => { delete stage.dataset.show; });
   b.addEventListener('click', (e) => {
     skip(); delete stage.dataset.show; only = only === b.dataset.kind ? '' : b.dataset.kind!; kinds.dataset.only = only;
-    history.replaceState(history.state, '', (only === 'work' ? '/projects' : only === 'essay' ? '/writing' : '/') + location.hash);
+    if (named() < 0) { history.replaceState(history.state, '', home()); titled(); }
     for (const k of all('.kind')) k.setAttribute('aria-pressed', String(k.dataset.kind === only));
     const was = lit, wasX = items[was].x, start = pos < 1;
     for (const i of items) { i.from = { x: i.x, y: i.y, k: i.k, a: i.on && i.shown ? 1 : 0 }; i.on = !only || (only === 'work') === !!i.r; i.el.inert = !i.on; }
@@ -369,10 +369,6 @@ for (const b of all('.kind')) {
     wake();
   });
 }
-
-/* ---- Arriving by a link to one piece: the row stays out of sight until that piece is drawn over it ---- */
-const arrived = () => { requestAnimationFrame(() => { delete document.documentElement.dataset.arriving; }); };
-if (document.documentElement.dataset.arriving) setTimeout(arrived, 5000); // if the essay can't be loaded, at least show the row
 
 /* ---- Opening a project: the camera goes in ---- */
 function place(i: Item) {
@@ -392,17 +388,20 @@ function show(n: number) { // everything about it but the move
   $('[data-people]').replaceChildren(...w.people.map((p) => Object.assign(document.createElement('span'), { textContent: p })));
   const a = $<HTMLAnchorElement>('[data-link]'); a.href = w.link; a.parentElement!.hidden = !w.link;
 }
-/* An open project has its own address, so it can be shared and Back closes it. */
+/* Whatever is open has its own address, so it can be shared and Back closes it. */
+const home = () => (only === 'work' ? '/projects/' : only === 'essay' ? '/writing/' : '/');
+const named = () => { const [, kind, slug] = location.pathname.match(/^\/(projects|writing)\/([^/]+)\/?$/) ?? []; return slug ? items.findIndex((i) => !!i.r === (kind === 'projects') && works[i.n].slug === slug) : -1; };
+const titled = (n = -1) => { const t = n >= 0 ? works[n].title : only === 'work' ? 'Projects' : only ? 'Writing' : ''; document.title = `${t && `${t} | `}Cristian Crețu`; };
 let leaving = false;
 function address(n: number) {
-  const s = `#${works[n].slug}`; if (location.hash === s || leaving) return;
-  if (location.hash) history.replaceState(history.state, '', s); else history.pushState({ card: 1 }, '', s);
+  titled(n); const s = `/projects/${works[n].slug}/`; if (location.pathname === s || leaving) return;
+  if (named() >= 0) history.replaceState(history.state, '', s); else history.pushState({ card: 1 }, '', s);
 }
 function unaddress() {
   if (leaving) return;
-  if (history.state?.card) { leaving = true; history.back(); } else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (history.state?.card) { leaving = true; history.back(); } else if (named() >= 0) history.replaceState(null, '', home());
 }
-const project = () => { const s = location.hash.slice(1); return s ? items.findIndex((i) => i.r && works[i.n].slug === s) : -1; };
+const project = () => { const n = named(); return n >= 0 && items[n].r ? n : -1; };
 addEventListener('popstate', (e) => {
   if (leaving) { leaving = false; if (open >= 0 && !essay && o.to) address(open); return; } // our own step back
   const n = project(), now = drawn(e); if (essay) return;
@@ -418,13 +417,13 @@ document.addEventListener('focusin', (e) => { if (o.to && stage.ariaHidden === '
 function hand(el: HTMLElement) { el.style.outline = 'none'; el.addEventListener('blur', () => { el.style.outline = ''; }, { once: true }); el.focus({ preventScroll: true }); }
 function enter(n: number, now = false) {
   if (open >= 0 && open !== n) { if (o.x > 0.2 && !now) return; o.x = o.v = 0; }
-  move = null; tug = false; if (now) $<HTMLImageElement>('img', items[n].el).decoding = 'sync'; if (open !== n) show(n);
+  move = null; tug = false; if (open !== n) show(n);
   flag(view, 'now', now); view.hidden = false; void view.offsetWidth; flag(view, 'on'); view.style.pointerEvents = '';
-  aside(true); send(o, 1, 12, 0.88, now); address(n); play(); hand($('.close', view)); arrived();
+  aside(true); send(o, 1, 12, 0.88, now); address(n); play(); hand($('.close', view));
 }
 function close(now = false, back = false) {
   if (open < 0 || view.hidden) return;
-  if (!back) unaddress();
+  if (!back) unaddress(); titled();
   flag(view, 'now', now); flag(view, 'on', false); flag(view, 'held', false); view.style.pointerEvents = 'none'; aside(false); tug = false;
   if (z.to === 1 && (items[open].x < -1e5)) jump(posFor(items[open]));
   hand(items[open].el); send(o, 0, 11.5, 0.9, now); if (now) pull.x = pull.y = 0;
@@ -440,7 +439,7 @@ let tap = { x: 0, y: 0, t: -1e4 };
 const again = (e: MouseEvent) => e.timeStamp - tap.t < 400 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 6;
 stage.addEventListener('click', (e) => { if (e.detail > 1) { e.preventDefault(); e.stopImmediatePropagation(); } else if (e.detail) tap = { x: e.clientX, y: e.clientY, t: e.timeStamp }; }, true);
 read.addEventListener('mousedown', (e) => { if (again(e)) e.preventDefault(); }); // or it would select a word
-stage.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('.work'); if (b) enter(Number(b.dataset.n)); });
+stage.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('.work'); if (b && plain(e)) { e.preventDefault(); enter(Number(b.dataset.n)); } });
 $('.close', view).addEventListener('click', (e) => { e.stopPropagation(); close(); });
 
 /* Pull the open picture anywhere to put it back; a quick flick is enough, and so is a click. */
@@ -506,16 +505,16 @@ const book = reading((a, html, { instant }) => {
   if (open >= 0 && open !== n && !turning) { o.x = o.v = 0; }
   if (instant && !turning) level(1, true);
   if (instant || turning || (z.to === 1 && hidden(items[n]))) jump(posFor(items[n]));
-  text.innerHTML = html; if (instant) $<HTMLImageElement>('.pg-cover', text)?.setAttribute('decoding', 'sync'); following(n); essay = true; if (open !== n) show(n); else place(items[n]);
-  flag(read, 'now', instant); read.hidden = false; sheet.scrollTop = 0; scrolled = false; read.style.pointerEvents = ''; void read.offsetWidth; flag(read, 'on');
-  flag(items[n].el, 'out'); send(o, 1, 12, 0.9, instant); play(); sheet.focus({ preventScroll: true }); aside(true); arrived();
+  if (html !== null) text.innerHTML = html; following(n); titled(n); essay = true; if (open !== n) show(n); else place(items[n]);
+  flag(read, 'now', instant); read.hidden = false; if (html !== null) sheet.scrollTop = 0; scrolled = false; read.style.pointerEvents = ''; void read.offsetWidth; flag(read, 'on');
+  flag(items[n].el, 'out'); send(o, 1, 12, 0.9, instant); play(); sheet.focus({ preventScroll: true }); aside(true);
   if (turning && !instant && !calm.matches) text.animate([{ opacity: 0, transform: 'translateY(28px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
 }, ({ instant }) => {
-  if (open < 0) return;
+  titled(); if (open < 0) return;
   flag(read, 'now', instant); flag(read, 'on', false); read.style.pointerEvents = 'none'; aside(false); tug = finger = false;
   scrolled = sheet.scrollTop > 2; if (scrolled) flag(items[open].el, 'out', false); // read a while: it dissolves into its first page as it lands
   hand($('.over', items[open].el)); send(o, 0, 11.5, 0.9, instant); if (instant) pull.x = pull.y = pull.vx = pull.vy = 0;
-}, true);
+}, home);
 stage.addEventListener('click', (e) => { const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-essay]'); if (a && plain(e)) { e.preventDefault(); book.open(a, false); } });
 text.addEventListener('click', (e) => { // a link to a heading or a footnote stays on this page
   const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]'), to = a && text.querySelector<HTMLElement>(`[id="${CSS.escape(decodeURIComponent(a.hash.slice(1)))}"]`);
@@ -587,7 +586,14 @@ let hush = 0;
 function skip() { if (hush) { clearTimeout(hush); hush = 0; if (z.to === 0) level(1); } }
 addEventListener('resize', () => { const i = items[open >= 0 ? open : lit], start = pos < 1; measure(); spots(); whenA = -1; jump(start ? 0 : posFor(i)); if (open >= 0) place(items[open]); });
 measure(); lit = list[0]?.n ?? 0; pos = Math.min(row.scrollLeft, max); wrote = row.scrollLeft;
-if (!location.hash && pos < 2 && !calm.matches && !sessionStorage.getItem('been')) { level(0, true); hush = window.setTimeout(() => { hush = 0; level(1); z.w = 6.2; z.d = 1; }, 750); }
+if (named() < 0 && pos < 2 && !calm.matches && !sessionStorage.getItem('been')) { level(0, true); hush = window.setTimeout(() => { hush = 0; level(1); z.w = 6.2; z.d = 1; }, 750); }
 try { sessionStorage.setItem('been', '1'); } catch { /* private mode */ }
-{ const p = project(); if (p >= 0) { if (!items[p].on && only) $(`.kind[data-kind="${only}"]`).click(); jump(posFor(items[p])); enter(p, true); } }
+{ // on a piece's own address the page came with it open: put the real one exactly there
+  const p = named(); if (p >= 0) {
+    jump(posFor(items[p])); if (!items[p].r) book.start(); else {
+      const real = $<HTMLImageElement>('img', items[p].el), first = view.querySelector('.first'); real.decoding = 'sync'; enter(p, true);
+      void real.decode().catch(() => {}).then(() => requestAnimationFrame(() => first?.remove()));
+    }
+  }
+}
 stage.classList.add('ready'); veil.hidden = false; wake();

@@ -5,11 +5,6 @@ html, body { overscroll-behavior: none; overflow: hidden; height: 100%; }
 /* The colour of whatever is open, over the page and under everything on it. */
 .tone { position: fixed; inset: 0; opacity: 0; pointer-events: none; }
 
-/* Opened by a link to one piece: its colour, and an empty page if it's an essay, until the piece itself is there. */
-html[data-arriving] .tone { opacity: 1 !important; background: var(--arrive, light-dark(#d9d9d5, #2b2b28)); }
-html[data-arriving='essay'] .tone::after { content: ''; position: absolute; top: var(--drop); bottom: 0; left: calc(50% - var(--page) * 0.5px); width: calc(var(--page) * 1px); border-radius: 22px 22px 0 0; background: var(--sheet); }
-html[data-arriving] :is(.stage, .top, .links, .foot) { opacity: 0; transition: none; pointer-events: none; }
-
 /* The scroller is native and covers the page. Its contents sit on a pinned stage and camera.ts places them. */
 .row { position: fixed; z-index: 1; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; outline: none; overscroll-behavior: none; touch-action: pan-x; }
 .row::-webkit-scrollbar { display: none; }
@@ -108,6 +103,8 @@ html[data-arriving] :is(.stage, .top, .links, .foot) { opacity: 0; transition: n
 .view { --soft: color-mix(in srgb, var(--ink) 78%, transparent); --line: color-mix(in srgb, var(--ink) 40%, transparent); color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: none; cursor: zoom-out; }
 .view[data-held] { cursor: grabbing; }
 .about { position: absolute; left: 56px; top: 50%; width: 200px; transform: translateY(-50%); cursor: auto; user-select: text; -webkit-user-select: text; }
+/* On its own address a project's picture is in the page, exactly where camera.ts will put the real one. */
+.first { --w: min(100vw - 360px, (100dvh - 136px) * var(--r)); position: absolute; left: calc(304px + (100vw - 360px - var(--w)) / 2); top: calc(72px + (100dvh - 136px - var(--w) / var(--r)) / 2); width: var(--w); height: auto; border-radius: 17px; pointer-events: none; }
 .about .people { margin: 20px 0; font-size: 14px; }
 .about .people:empty { margin: 10px 0; }
 .people span { display: block; }
@@ -117,7 +114,7 @@ html[data-arriving] :is(.stage, .top, .links, .foot) { opacity: 0; transition: n
 /* An essay is a page lying on its cover's colour. camera.ts glues it to its place in the row while it opens and closes. */
 .shade { position: absolute; inset: 0; cursor: zoom-out; user-select: none; -webkit-user-select: none; }
 .view[data-now] *, .read[data-now] * { transition: none !important; }
-.sheet { position: absolute; top: var(--drop); left: calc(50% - var(--page) * 0.5px); width: calc(var(--page) * 1px); padding: var(--pad-top) var(--pad) 160px; overflow-y: auto; overscroll-behavior: none; scrollbar-width: none; background: var(--sheet); outline: none; transform-origin: 0 0; border-radius: 22px 22px 0 0; will-change: transform; }
+.sheet { position: absolute; top: var(--drop); height: calc(100% - var(--drop)); left: calc(50% - var(--page) * 0.5px); width: calc(var(--page) * 1px); padding: var(--pad-top) var(--pad) 160px; overflow-y: auto; overscroll-behavior: none; scrollbar-width: none; background: var(--sheet); outline: none; transform-origin: 0 0; border-radius: 22px 22px 0 0; will-change: transform; }
 .sheet::-webkit-scrollbar { display: none; }
 .read .close { color: var(--ink); }
 
@@ -160,7 +157,6 @@ html[data-arriving] :is(.stage, .top, .links, .foot) { opacity: 0; transition: n
 }
 
 @media (max-width: 760px) {
-  html[data-arriving='essay'] .tone::after { left: 0; width: 100%; }
   :root { --page: 390; --pad: 24px; --pad-top: 72px; --drop: 0px; }
   .top { left: 22px; right: 22px; top: 20px; font-size: 19px; line-height: 27px; }
   .top h1 { max-width: none; }
@@ -170,7 +166,7 @@ html[data-arriving] :is(.stage, .top, .links, .foot) { opacity: 0; transition: n
   .foot { left: 0; right: 0; }
   .strip { gap: 9px; padding-inline: 12px; font-size: 11px; }
   .year > span { padding-left: 1px; }
-  .sheet { padding-bottom: 120px; }
+  .sheet { left: 0; width: 100%; padding-bottom: 120px; }
   .read .close { color-scheme: inherit !important; background: color-mix(in srgb, var(--ink) 10%, var(--sheet)); border-radius: 99px; padding: 6px 14px; }
   .pg-title { font-size: 34px; }
   .pg-sum { margin-top: 12px; font-size: 18px; }
@@ -182,7 +178,8 @@ html[data-arriving] :is(.stage, .top, .links, .foot) { opacity: 0; transition: n
   .more { margin-top: 64px; }
   .more img { width: 84px; height: 64px; }
   .more .med { font-size: 17px; }
-  .about { left: 22px; right: 22px; width: auto; top: var(--under); transform: none; }
+  .about { left: 22px; right: 22px; width: auto; top: var(--under, calc(88px + (100dvh - 318px) / 3 + min(100vw - 44px, (100dvh - 318px) * 1.6) / 1.6 * 2 / 3)); transform: none; }
+  .first { --w: min(100vw - 44px, (100dvh - 318px) * var(--r)); left: calc((100vw - var(--w)) / 2); top: calc(68px + (100dvh - 318px - var(--w) / var(--r)) / 3); border-radius: 12px; }
   .close { top: 14px; right: 12px; }
 }
 @media (max-width: 380px) { .top { font-size: 17px; line-height: 25px; } .word { white-space: nowrap; } }
