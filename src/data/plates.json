@@ -74,15 +74,15 @@
  "chair-sumo": {
   "w": 1920,
   "h": 1200,
-  "tone": "#004c55",
+  "tone": "#5a3b12",
   "dark": true,
-  "clip": false,
+  "clip": true,
   "ground": false
  },
  "pathfinder": {
   "w": 1920,
   "h": 1200,
-  "tone": "#1f1f1f",
+  "tone": "#583c10",
   "dark": true,
   "clip": false,
   "ground": false

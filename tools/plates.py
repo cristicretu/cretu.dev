@@ -2,6 +2,7 @@
   window  a page or an app, in a window on a ground coloured from the project itself
   phone   an iPhone app, in iPhones on the same kind of ground: three screens, or one
   fill    a picture, a game or a graphic: it is the plate
+  pair    two pictures, each half of the plate. The page takes its colour from the first
 To add one: a line in PLATES, and its name in src/data/proto.ts. The ground is also the page's colour when it's open."""
 import json, math, os, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -25,8 +26,8 @@ PLATES = {
     'kerf': ('window', fun / 'conta/docs/app/result-cash.png', None),
     'ubb': ('window', new / 'ubb.webp', None),
     'anara-ios': ('phone', [store / '01-home.png', store / '03-chat.png', store / '04-reader.png'], None),
-    'chair-sumo': ('fill', fun / 'chair-sumo/screens/M14.png', (64, 0, 1216, 720)),
-    'pathfinder': ('fill', fun / 'thesis/figures/bev_obstacles_corridor.png', (909, 868, 2651, 1957)),
+    'chair-sumo': ('fill', new / 'chair-sumo.webp', None, None, new / 'chair-sumo.mp4'),
+    'pathfinder': ('pair', [fun / 'thesis/figures/photos/blindfold_kitchen.jpg', fun / 'thesis/figures/bev_obstacles_corridor.png'], [(135, 290, 1175, 1590), (1253, 763, 2261, 2023)]),
     'anara-com': ('window', new / 'anara-com.webp', None),
     'penflow': ('fill', pics / 'penflow.webp', (0, 19, 1540, 981), None, pics / 'penflow.mp4'),
     'pointer': ('window', pics / 'pointer.webp', None),
@@ -72,8 +73,10 @@ def fit(im, box): k = min(box[0] / im.width, box[1] / im.height); return round(i
 
 def make(name):
     kind, src, crop, hue, clip, start = (*PLATES[name], None, None, 0)[:6] if len(PLATES[name]) == 3 else (*PLATES[name], 0)[:6]; first = src[1] if isinstance(src, list) else src
-    im = frame_at(clip, start) if start or not first else Image.open(first).convert('RGB'); im = im.crop(crop) if crop else im; hole = None
-    if kind == 'fill': plate = im.resize((W, H), Image.LANCZOS); tone = edge(plate); l, a, b = lab(tone); tone = tone if l < L and math.hypot(a, b) < C else ground(im, hue)  # a dark, quiet edge carries on into the page
+    if kind == 'pair':
+        halves = [Image.open(p).convert('RGB').crop(c).resize((W // 2, H), Image.LANCZOS) for p, c in zip(src, crop)]; im = Image.new('RGB', (W, H)); im.paste(halves[0], (0, 0)); im.paste(halves[1], (W // 2, 0)); src = first = crop = None
+    im = im if kind == 'pair' else frame_at(clip, start) if start or not first else Image.open(first).convert('RGB'); im = im.crop(crop) if crop else im; hole = None
+    if kind in ('fill', 'pair'): plate = im.resize((W, H), Image.LANCZOS); main = halves[0] if kind == 'pair' else plate; tone = edge(main); l, a, b = lab(tone); tone = tone if l < L and math.hypot(a, b) < C else ground(main, hue)  # a dark, quiet edge carries on into the page
     else:
         tone = ground(im, hue); plate = Image.new('RGB', (W, H), tone)
         if kind == 'window':
@@ -91,7 +94,7 @@ def make(name):
                     box = (round(75 * k), round(66 * k), round(1395 * k), round(2934 * k)); hole = ((at[0] + box[0], at[1] + box[1]), (box[2] - box[0], box[3] - box[1]), seen.resize((w, h), Image.LANCZOS).crop(box))
     plate.save(out / f'{name}.webp', quality=86, method=6)
     if clip: film(name, clip, crop, plate, hole, start)
-    return name, {'w': W, 'h': H, 'tone': '#%02x%02x%02x' % tone, 'dark': sum(k * lin(v) for k, v in zip((0.2126, 0.7152, 0.0722), tone)) < 0.18, 'clip': bool(clip), 'ground': kind != 'fill'}
+    return name, {'w': W, 'h': H, 'tone': '#%02x%02x%02x' % tone, 'dark': sum(k * lin(v) for k, v in zip((0.2126, 0.7152, 0.0722), tone)) < 0.18, 'clip': bool(clip), 'ground': kind in ('window', 'phone')}
 
 def edge(im):
     """The colour around the outside of a picture, so the page can carry on from it."""
@@ -108,7 +111,7 @@ def film(name, clip, crop, plate, hole, start):
         if hole: a.paste(ImageChops.invert(hole[2]), hole[0])
         else: a = Image.new('L', (W, H), 0)
         top.putalpha(a); top.resize((w, h), Image.LANCZOS).save(f'{t}/top.png'); k = w / W; (x, y), (cw, ch) = hole[:2] if hole else ((0, 0), (W, H)); bleed = 2 if hole else 0; even = lambda v: math.ceil(v * k / 2) * 2
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(start), '-i', str(clip), '-i', f'{t}/top.png', '-filter_complex', f'[0:v]{cut}scale={even(cw) + bleed * 2}:{even(ch) + bleed * 2}:flags=lanczos,pad={w}:{h}:{max(0, int(x * k) - bleed)}:{max(0, int(y * k) - bleed)}[v];[v][1:v]overlay=0:0:format=gbrp,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=iec61966-2-1:range=tv', '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-movflags', '+faststart', str(out / f'{name}.mp4')], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(start), '-i', str(clip), '-i', f'{t}/top.png', '-filter_complex', f'[0:v]{cut}scale={even(cw) + bleed * 2}:{even(ch) + bleed * 2}:flags=lanczos,pad={w}:{h}:{max(0, int(x * k) - bleed)}:{max(0, int(y * k) - bleed)}[v];[v][1:v]overlay=0:0:format=gbrp,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=iec61966-2-1:range=tv', '-an', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '23', '-maxrate', '1500k', '-bufsize', '3000k', '-movflags', '+faststart', str(out / f'{name}.mp4')], check=True)
 
 if __name__ == '__main__':
     out.mkdir(exist_ok=True); names = sys.argv[1:] or list(PLATES)
