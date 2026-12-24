@@ -11,6 +11,40 @@ export type WorkCardType = {
 };
 
 export const works: WorkCardType[] = [
+  // 2026
+  {
+    title: "Diri",
+    description: "a terminal app for agents",
+    year: 2026,
+    date: "2026-08-04",
+    authors: ["Cristian Crețu"],
+    link: "https://diri.sh/",
+    img: "/static/images/work/diri.webp",
+  },
+  {
+    title: "Penflow",
+    description: "animated handwriting renderer",
+    year: 2026,
+    date: "2026-02-19",
+    authors: ["Cristian Crețu"],
+    link: "https://penflow.cretu.dev/",
+  },
+  {
+    title: "Anara for iOS",
+    description: "built in two weeks and a weekend",
+    year: 2026,
+    date: "2026-08",
+    company: "Anara",
+    link: "https://anara.com/",
+  },
+  {
+    title: "Family Taste Skill",
+    description: "design taste for coding agents",
+    year: 2026,
+    date: "2026-02-18",
+    authors: ["Cristian Crețu"],
+    link: "https://github.com/cristicretu/family-taste-skill",
+  },
   // 2025
   {
     title: "Math Shorts",
@@ -165,7 +199,7 @@ export const works: WorkCardType[] = [
     year: 2023,
     authors: ["Cristian Crețu"],
     company: "Deta",
-    img: "/static/images/work/interactions.gif",
+    img: "/static/images/work/interactions.mp4",
   },
   {
     title: "Driving Map",
@@ -202,14 +236,14 @@ export const works: WorkCardType[] = [
     description: "space os concept",
     year: 2023,
     authors: ["Cristian Crețu"],
-    img: "/static/images/work/kepaia.gif",
+    img: "/static/images/work/kepaia.mp4",
   },
   {
     title: "Flip to Refresh",
     description: "ios interaction",
     year: 2023,
     authors: ["Cristian Crețu"],
-    img: "/static/images/work/flip.gif",
+    img: "/static/images/work/flip.mp4",
   },
   {
     title: "The Eyeballing Game",
@@ -223,7 +257,7 @@ export const works: WorkCardType[] = [
     description: "glsl shader",
     year: 2023,
     authors: ["Cristian Crețu"],
-    img: "/static/images/work/cosmic.gif",
+    img: "/static/images/work/cosmic.mp4",
   },
   {
     title: "Landing Page",
@@ -286,7 +320,7 @@ export const works: WorkCardType[] = [
     year: 2022,
     authors: ["Cristian Crețu"],
     link: "https://light.cretu.dev/",
-    img: "/static/images/work/light.gif",
+    img: "/static/images/work/light.mp4",
   },
   {
     title: "Arc Boost Market",

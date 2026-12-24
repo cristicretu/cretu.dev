@@ -49,8 +49,8 @@ const rehypePrettyCodeOptions = {
 
 export default defineConfig({
   site: 'https://cretu.dev',
-  // Work lives in the meadow's month cards now.
-  redirects: { '/work': '/' },
+  // Work is on the year floors now; the newest is at the top.
+  redirects: { '/work': '/2026' },
   integrations: [
     tailwind(),
     react(),

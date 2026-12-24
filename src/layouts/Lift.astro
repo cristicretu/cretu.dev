@@ -1,0 +1,141 @@
+---
+/* The lift. The car is three pictures of one room (doors open, doors shut, lamps off) cut into
+   pieces that fit any window. <main> is the floor beyond the doors and is an ordinary page, so
+   everything reads, scrolls, selects and links without any script. */
+import '@/styles/lift.css';
+import { at, crop, pieces } from '@/data/car';
+import { floorOf, floors, stripDots } from '@/data/floors';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  wide?: boolean;
+}
+
+const {
+  title = 'Cristian Crețu',
+  description = 'Design engineer at Anara. Every year since 2021 is a floor.',
+  image = 'https://cretu.dev/static/images/og.png',
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const here = floorOf(Astro.url.pathname);
+const index = here ? floors.indexOf(here) : floors.length - 1;
+const STATES = ['shut', 'open', 'dark'];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicons/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="196x196" href="/static/favicons/favicon-196x196.png" />
+    <link rel="apple-touch-icon" href="/static/favicons/apple-touch-icon-180x180.png" />
+    <link rel="manifest" href="/static/favicons/site.webmanifest" />
+
+    <title>{title === 'Cristian Crețu' ? title : `${title} | Cristian Crețu`}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="alternate" type="application/rss+xml" title="Cristian Crețu — writing" href="/rss.xml" />
+    <meta name="theme-color" content="#a9a7a3" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:site_name" content="Cristian Crețu" />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:site" content="@cristicrtu" />
+    <meta name="author" content="Cristian Crețu" />
+
+    <script type="application/ld+json" is:inline set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: 'Cristian Crețu',
+      url: 'https://cretu.dev',
+      sameAs: ['https://x.com/cristicrtu', 'https://github.com/cristicretu'],
+      jobTitle: 'Design Engineer',
+      worksFor: { '@type': 'Organization', name: 'Anara', url: 'https://anara.com' },
+    })} />
+
+    <link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+    <script is:inline>
+      (function () {
+        var t; try { t = localStorage.getItem('theme'); } catch (_) {}
+        t = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        // data-car lists the pictures this visit needs; the other theme's wait until it's wanted.
+        document.documentElement.dataset.theme = document.documentElement.dataset.car = t;
+        var view = matchMedia('(max-width: 899px)').matches ? 'phone' : 'desktop';
+        (t === 'dark' ? ['dark'] : ['shut', 'open']).forEach(function (s) {
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'image'; l.type = 'image/avif'; l.href = '/static/lift/' + view + '-' + s + '.avif'; l.fetchPriority = 'high';
+          document.head.appendChild(l);
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#page-body" class="skip-link">Skip to content</a>
+
+    <main class="page-body" id="page-body" tabindex="-1">
+      <div class="page-content"><slot /></div>
+    </main>
+
+    <div class="car" aria-hidden="true">
+      <div class="doorway">
+        <div class="doors">
+          <div class="leaf leaf-l"><i class="im s-shut"></i><i class="im s-dark"></i></div>
+          <div class="leaf leaf-r"><i class="im s-shut"></i><i class="im s-dark"></i></div>
+          <i class="slit"><b></b></i>
+        </div>
+      </div>
+      {(['desktop', 'phone'] as const).map((view) => (
+        <div class={`shell ${view}`}>
+          {STATES.map((s) => <div class={`layer l-${s}`}>{pieces[view].map((p) => <i class={`im s-${s}`} style={crop(p)}></i>)}</div>)}
+        </div>
+      ))}
+    </div>
+
+    <header class="lintel"><a href="/" class="maker" aria-label="Cristian Crețu, lobby"></a></header>
+
+    <aside class:list={['cop', { up: here?.code === 'L' }]} data-cop>
+      <div class="console phone" aria-hidden="true">
+        {STATES.map((s) => <div class={`layer l-${s}`}>{pieces.console.map((p) => <i class={`im s-${s}`} style={crop(p)}></i>)}</div>)}
+      </div>
+      <div class="panel">
+        <button class="handle" type="button" data-handle aria-label="All floors" aria-expanded={here?.code === 'L' ? 'true' : 'false'}></button>
+
+        <div class="disp" data-dir="" style={at.display} aria-hidden="true">
+          <svg class="arrow" viewBox="0 0 50 90">
+            {[[2, 2], [1, 3], [2, 3], [3, 3], [0, 4], [1, 4], [2, 4], [3, 4], [4, 4]].map(([x, y]) => <circle cx={x * 10 + 5} cy={y * 10 + 5} r="3.7" />)}
+          </svg>
+          <div class="strip-window">
+            <svg class="strip" viewBox={`0 0 110 ${floors.length * 90}`} style={`transform:translateY(${(-100 * index) / floors.length}%)`}>
+              {stripDots.map(([x, y]) => <circle cx={x * 10 + 5} cy={y * 10 + 5} r="3.7" />)}
+            </svg>
+          </div>
+        </div>
+
+        <nav aria-label="Floors">
+          {floors.map((f) => (
+            <a class:list={['btn', { lit: here === f }]} href={f.href} data-floor={f.code} style={at.button(f.code)} aria-label={f.name} aria-current={here === f ? 'page' : undefined}><i class="press"></i><i class="lamp"></i></a>
+          ))}
+        </nav>
+
+        <button class="btn" type="button" data-bell style={at.bell} aria-label="Say hi: copy my email"><i class="press"></i><i class="lamp"></i></button>
+        <button class="btn" type="button" data-key style={at.key} aria-label="Lights" aria-pressed="false"></button>
+        <button class="btn" type="button" data-sound style={at.speaker} aria-label="Sound" aria-pressed="false"><i class="led"></i></button>
+      </div>
+    </aside>
+
+    <p class="sr-only" role="status" aria-live="polite" data-announce></p>
+
+    <script>
+      import '@/scripts/lift';
+    </script>
+  </body>
+</html>

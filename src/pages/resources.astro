@@ -1,5 +1,5 @@
 ---
-import NotionLayout from '@/layouts/NotionLayout.astro';
+import Lift from '@/layouts/Lift.astro';
 import Mention from '@/components/Mention.astro';
 import { resources } from '@/data/resources';
 
@@ -66,9 +66,9 @@ function sourceFrom(url: string) {
 }
 ---
 
-<NotionLayout title="resources" description="stuff that shaped my thinking — books, posts, talks, tools.">
+<Lift title="resources" description="stuff that shaped my thinking — books, posts, talks, tools.">
   <main class="resources-page">
-  <a class="page-back" href="/"><span class="back-arrow" aria-hidden="true">↩</span>Index</a>
+  <a class="page-back" href="/"><span class="back-arrow" aria-hidden="true">↩</span>Lobby</a>
   <div class="doc-title">resources<span class="age">, {totalCount} items</span></div>
 
   <p class="index-sub">stuff that shaped my thinking — books, posts, talks, tools.</p>
@@ -107,7 +107,7 @@ function sourceFrom(url: string) {
     <span><span class="caret-blink"></span></span>
   </div>
   </main>
-</NotionLayout>
+</Lift>
 
 <style is:global>
   /* Outliner styles, mirrored from `/` so this page can reuse the same mechanic. */

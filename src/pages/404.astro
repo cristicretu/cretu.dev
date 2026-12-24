@@ -1,17 +1,17 @@
 ---
-import NotionLayout from '@/layouts/NotionLayout.astro';
+import Lift from '@/layouts/Lift.astro';
 import Mention from '@/components/Mention.astro';
 
 const requestedPath = Astro.url.pathname;
 ---
 
-<NotionLayout title="404" description="page not found">
-  <a class="page-back" href="/"><span class="back-arrow" aria-hidden="true">↩</span>Index</a>
+<Lift title="404" description="page not found">
+  <a class="page-back" href="/"><span class="back-arrow" aria-hidden="true">↩</span>Lobby</a>
   <div class="doc-title">
     404<span class="age">, not found</span>
   </div>
   <p class="index-sub">
-    you tried <code class="tried-path">{requestedPath}</code>. this page doesn't exist (yet). try one of these.
+    you tried <code class="tried-path">{requestedPath}</code>. there's no floor there. try one of these.
   </p>
 
   <div class="node has-children open" data-node>
@@ -28,7 +28,7 @@ const requestedPath = Astro.url.pathname;
     </div>
     <div class="children">
       <div class="node" data-node>
-        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label"><Mention href="/">the meadow</Mention></span></div>
+        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label"><Mention href="/">the lobby</Mention></span></div>
       </div>
       <div class="node" data-node>
         <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label"><Mention href="/writing">writing</Mention></span></div>
@@ -43,7 +43,7 @@ const requestedPath = Astro.url.pathname;
     <span class="ghost-bullet"></span>
     <span><span class="caret-blink"></span></span>
   </div>
-</NotionLayout>
+</Lift>
 
 <style is:global>
   /* Outliner-specific styles, copied verbatim from src/pages/writing/index.astro */

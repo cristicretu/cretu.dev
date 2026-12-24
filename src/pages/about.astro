@@ -1,0 +1,206 @@
+---
+import Lift from '@/layouts/Lift.astro';
+import Mention from '@/components/Mention.astro';
+import { getCollection } from 'astro:content';
+import '@/styles/outliner.css';
+
+const latestPosts = (await getCollection('writing'))
+  .sort((a, b) => Date.parse(b.data.publishedAt) - Date.parse(a.data.publishedAt))
+  .slice(0, 3);
+---
+
+<Lift title="About" description="Design engineer at Anara. Who I am and where to find me.">
+  <div class="doc-title">Cristian Crețu<span class="age">, 21</span></div>
+
+  <div class="node" data-node>
+    <div class="row">
+      <span class="bullet-cell"><span class="bullet"></span></span>
+      <span class="label">design engineer at <Mention href="https://anara.com">Anara</Mention></span>
+    </div>
+  </div>
+
+  <div class="node has-children open" data-node>
+    <div class="row has-children" tabindex="0">
+      <span class="bullet-cell">
+        <span class="bullet"></span>
+        <span class="caret" aria-hidden>
+          <svg viewBox="0 0 8 8" fill="none">
+            <path d="M2 1l4 3-4 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </span>
+      <span class="label">now<span class="meta" data-now-stamp aria-hidden="true"></span></span>
+    </div>
+    <div class="children">
+      <div class="node" data-node>
+        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label">shipping more, week over week</span></div>
+      </div>
+      <div class="node" data-node>
+        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label">no pixel out of place</span></div>
+      </div>
+      <div class="node" data-node>
+        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label">delusional optimism. i always win</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="node has-children open" data-node>
+    <div class="row has-children" tabindex="0">
+      <span class="bullet-cell">
+        <span class="bullet"></span>
+        <span class="caret" aria-hidden>
+          <svg viewBox="0 0 8 8" fill="none">
+            <path d="M2 1l4 3-4 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </span>
+      <span class="label">selected work<span class="count">4</span></span>
+    </div>
+    <div class="children">
+      <div class="node" data-node>
+        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label"><Mention href="https://diri.sh">Diri</Mention><span class="meta">a terminal app for agents</span></span></div>
+      </div>
+      <div class="node" data-node>
+        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label"><Mention href="https://anara.com/changelog/two-dot-zero">Anara Agents</Mention><span class="meta">specialized agents for research</span></span></div>
+      </div>
+      <div class="node" data-node>
+        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label"><Mention href="https://github.com/cristicretu/family-drawer">Family Drawer</Mention><span class="meta">pure swiftui recreation</span></span></div>
+      </div>
+      <div class="node" data-node>
+        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label"><Mention href="https://hive.cretu.dev/">Hive</Mention><span class="meta">n agents on n tasks, isolated via worktrees</span></span></div>
+      </div>
+      <div class="node" data-node>
+        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label"><a class="meta-link" href="/2026">more on every floor, starting at the top</a></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="node has-children open" data-node>
+    <div class="row has-children" tabindex="0">
+      <span class="bullet-cell">
+        <span class="bullet"></span>
+        <span class="caret" aria-hidden>
+          <svg viewBox="0 0 8 8" fill="none">
+            <path d="M2 1l4 3-4 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </span>
+      <span class="label">writing<span class="count">{latestPosts.length}</span></span>
+    </div>
+    <div class="children">
+      {latestPosts.map((post) => (
+        <div class="node" data-node>
+          <div class="row">
+            <span class="bullet-cell"><span class="bullet"></span></span>
+            <span class="label"><Mention href={`/writing/${post.slug}`}>{post.data.title.replace(/[.!?]+$/, '').toLowerCase()}</Mention><span class="meta">{post.data.publishedAt.slice(0, 4)}</span></span>
+          </div>
+        </div>
+      ))}
+      <div class="node" data-node>
+        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label"><a class="meta-link" href="/writing">all essays</a></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="node has-children open" data-node>
+    <div class="row has-children" tabindex="0">
+      <span class="bullet-cell">
+        <span class="bullet"></span>
+        <span class="caret" aria-hidden>
+          <svg viewBox="0 0 8 8" fill="none">
+            <path d="M2 1l4 3-4 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </span>
+      <span class="label">elsewhere</span>
+    </div>
+    <div class="children">
+      <div class="node" data-node>
+        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label"><Mention href="https://x.com/cristicrtu">x.com/cristicrtu</Mention></span></div>
+      </div>
+      <div class="node" data-node>
+        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label"><Mention href="https://github.com/cristicretu">github.com/cristicretu</Mention></span></div>
+      </div>
+      <div class="node" data-node>
+        <div class="row"><span class="bullet-cell"><span class="bullet"></span></span><span class="label"><button class="mention" type="button" data-mention data-email-copy aria-label="Copy email to clipboard">hi <span aria-hidden="true">[at]</span><span class="sr-only">@</span> cretu <span aria-hidden="true">(dot)</span><span class="sr-only">.</span> dev</button></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="write-row" aria-hidden>
+    <span class="ghost-bullet"></span>
+    <span><span class="caret-blink"></span></span>
+  </div>
+</Lift>
+
+<script is:inline>
+  (function init() {
+    function wire() {
+      /* fold / unfold for outliner parents */
+      const parents = document.querySelectorAll('.node.has-children');
+      parents.forEach(function (node) {
+        if (node.dataset.wired) return;
+        node.dataset.wired = '1';
+        const row = node.querySelector(':scope > .row');
+        if (!row) return;
+        row.addEventListener('click', function (e) {
+          if (e.target && e.target.closest && e.target.closest('a')) return;
+          node.classList.toggle('open');
+        });
+        row.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            node.classList.toggle('open');
+          }
+        });
+      });
+
+      /* now · {day · date} timestamp */
+      const stamp = document.querySelector('[data-now-stamp]');
+      if (stamp) {
+        const now = new Date();
+        const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+        const day = dayNames[now.getDay()];
+        const monthShort = now.toLocaleString('en-US', { month: 'short' }).toLowerCase();
+        const monthLong = now.toLocaleString('en-US', { month: 'long' });
+        stamp.textContent = day + ' · ' + now.getDate() + ' ' + monthShort;
+        /* readable for screen readers */
+        stamp.removeAttribute('aria-hidden');
+        stamp.setAttribute('aria-label', `Today is ${day.charAt(0).toUpperCase() + day.slice(1)}, ${monthLong} ${now.getDate()}, ${now.getFullYear()}`);
+      }
+
+      /* double-click bullet → toggle done state (visual only) */
+      document.querySelectorAll('.row .bullet-cell .bullet').forEach((b) => {
+        if (b.dataset.wiredDone) return;
+        b.dataset.wiredDone = '1';
+        const cell = b.parentElement;
+        if (!cell) return;
+        cell.addEventListener('dblclick', (e) => {
+          const node = e.target.closest('.node');
+          if (!node) return;
+          if (node.classList.contains('has-children')) return;
+          node.classList.toggle('done');
+        });
+      });
+    }
+
+    wire();
+    document.addEventListener('astro:after-swap', wire);
+
+    /* easter egg: typing "cristian" triggers a wave + bullet pulse */
+    (function easterEgg() {
+      const TARGET = 'cristian';
+      let buf = '';
+      document.addEventListener('keydown', (e) => {
+        const active = document.activeElement;
+        if (active && /input|textarea/i.test(active.tagName)) return;
+        if (e.key.length !== 1) return;
+        buf = (buf + e.key.toLowerCase()).slice(-TARGET.length);
+        if (buf === TARGET) {
+          document.body.classList.add('greeted');
+          setTimeout(() => document.body.classList.remove('greeted'), 2400);
+        }
+      });
+    })();
+  })();
+</script>

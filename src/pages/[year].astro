@@ -1,0 +1,130 @@
+---
+import Lift from '@/layouts/Lift.astro';
+import { getCollection } from 'astro:content';
+import { live } from '@/data/archive';
+import { YEARS, floorOf, floors } from '@/data/floors';
+import { imageSize } from '@/data/image-size';
+import { months } from '@/data/months';
+import { works } from '@/data/work';
+
+export function getStaticPaths() {
+  return YEARS.map((y) => ({ params: { year: String(y) } }));
+}
+
+const year = Number(Astro.params.year);
+const here = floorOf(`/${year}`)!;
+const below = floors[floors.indexOf(here) + 1];
+
+// What the lobby promises is up here comes first.
+const rank = (title: string) => {
+  const i = here.has.findIndex((h) => h.replace('deta ', '') === title.toLowerCase());
+  return i < 0 ? 99 : i;
+};
+
+// The school project from 2020 is on the lowest floor: there's nothing under it.
+const made = works
+  .filter((w) => w.year === year || (year === 2021 && w.year < 2021))
+  .sort((a, b) => rank(a.title) - rank(b.title))
+  .map((w) => {
+    const clip = w.img?.endsWith('.mp4') ? w.img : null;
+    const still = clip ? clip.replace('.mp4', '.webp') : w.img;
+    return {
+      ...w, clip, still,
+      size: still ? imageSize(still) : null,
+      link: live(w.link),
+      people: (w.authors ?? []).filter((a) => a !== 'Cristian Crețu'),
+    };
+  });
+const pictured = made.filter((w) => w.still);
+const unpictured = made.filter((w) => !w.still);
+
+const essays = (await getCollection('writing'))
+  .filter((p) => p.data.publishedAt.startsWith(String(year)))
+  .sort((a, b) => Date.parse(b.data.publishedAt) - Date.parse(a.data.publishedAt));
+
+const diary = Object.entries(months as Record<string, string>)
+  .filter(([k]) => k.startsWith(String(year)))
+  .sort(([a], [b]) => b.localeCompare(a))
+  .map(([k, text]) => ({ text, month: new Date(`${k}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' }).toLowerCase() }));
+---
+
+<Lift title={String(year)} description={`What I made in ${year}: ${made.slice(0, 4).map((w) => w.title).join(', ')}.`}>
+  <h1 class="floor-title">{year}</h1>
+
+  <section class="made" aria-label="Made this year">
+    {pictured.map((w, i) => {
+      const Tag = w.link ? 'a' : 'div';
+      return (
+        <Tag class:list={['work', { tall: !!w.size && w.size.width / w.size.height < 1.6 }]} href={w.link} data-no-arrow {...(w.link ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+          {w.clip ? (
+            <video data-loop src={w.clip} poster={w.still} width={w.size?.width} height={w.size?.height} muted loop playsinline preload="none" aria-label={w.title} />
+          ) : (
+            <img src={w.still} alt="" width={w.size?.width} height={w.size?.height} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+          )}
+          <h2>{w.title}{w.company && <span> at {w.company}</span>}</h2>
+          <p>{w.description}{w.people.length > 0 && w.people.length < 4 && `, with ${w.people.join(' and ')}`}</p>
+        </Tag>
+      );
+    })}
+  </section>
+
+  {unpictured.length > 0 && (
+    <ul class="plain">
+      {unpictured.map((w) => (
+        <li><a href={w.link} target="_blank" rel="noopener noreferrer">{w.title}</a><span>{w.description}</span></li>
+      ))}
+    </ul>
+  )}
+
+  {essays.length > 0 && (
+    <section class="wrote">
+      <h2>wrote</h2>
+      <ul class="plain">
+        {essays.map((p) => (
+          <li><a href={`/writing/${p.slug}`}>{p.data.title.replace(/[.!?]+$/, '').toLowerCase()}</a><span>{p.data.summary.toLowerCase()}</span></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {diary.length > 0 && (
+    <section class="diary">
+      <h2>month by month</h2>
+      <dl>
+        {diary.map((d) => <div><dt>{d.month}</dt><dd>{d.text}</dd></div>)}
+      </dl>
+    </section>
+  )}
+
+  {below && <a class="next-floor" href={below.href} data-lights={below.code}>down to <b>{below.name}</b></a>}
+</Lift>
+
+<style>
+  .made { columns: 2; column-gap: 32px; margin-top: 44px; }
+  .work { display: block; break-inside: avoid; padding-bottom: 34px; }
+  .work:first-child:nth-last-child(odd), .work:only-child { column-span: all; }
+  .tall:first-child:nth-last-child(odd) img, .tall:only-child img { aspect-ratio: 16 / 9; object-fit: cover; }
+  .work img, .work video { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--notion-tint); }
+  .work h2 { margin: 12px 0 0; font-size: 15px; line-height: 1.4; font-weight: 550; }
+  .work h2 span { font-weight: 400; color: var(--notion-faint); }
+  .work p { margin: 1px 0 0; font-size: 14px; line-height: 1.5; color: var(--notion-muted); text-wrap: pretty; }
+  a.work h2 { text-decoration: underline; text-decoration-color: var(--notion-dim); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .plain { list-style: none; margin: 0; padding: 0; }
+  .plain li { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 9px 0; font-size: 15px; line-height: 1.45; }
+  .plain span { color: var(--notion-faint); text-wrap: pretty; }
+  .plain a { font-weight: 500; }
+  .wrote, .diary { margin-top: 56px; }
+  .wrote > h2, .diary > h2 { margin: 0 0 12px; font-size: 20px; font-weight: 550; letter-spacing: -0.02em; }
+  .diary dl { margin: 0; }
+  .diary div { display: grid; grid-template-columns: 110px 1fr; padding: 10px 0; font-size: 15px; line-height: 1.6; }
+  .diary dt { color: var(--notion-faint); }
+  .diary dd { margin: 0; max-width: 560px; text-wrap: pretty; }
+  @media (hover: hover) and (pointer: fine) {
+    a.work:hover h2, .plain a:hover { text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 3px; }
+  }
+  @media (max-width: 640px) {
+    .made { columns: 1; margin-top: 32px; }
+    .plain li { grid-template-columns: 1fr; gap: 1px; }
+    .diary div { grid-template-columns: 1fr; gap: 2px; }
+  }
+</style>
