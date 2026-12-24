@@ -1,0 +1,7 @@
+---
+import CameraPage from '@/components/CameraPage.astro';
+import { row, slug } from '@/data/proto';
+
+export const getStaticPaths = () => row.flatMap(({ shot }, at) => (shot ? [{ params: { slug: slug(shot.title) }, props: { at } }] : []));
+---
+<CameraPage at={Astro.props.at} />

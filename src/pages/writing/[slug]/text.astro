@@ -1,0 +1,17 @@
+---
+/* Just the essay, for opening it inside the row (proto-read.ts). */
+import EssayPage from '@/components/EssayPage.astro';
+import EssayCss from '@/components/EssayCss.astro';
+import { essays } from '@/data/proto';
+import { getCollection } from 'astro:content';
+
+export const partial = true;
+export async function getStaticPaths() {
+  return (await getCollection('writing')).map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+const { post } = Astro.props, { Content } = await post.render();
+---
+<meta name="robots" content="noindex" />
+<EssayCss slug={post.slug} />
+<EssayPage e={essays.find((e) => e.slug === post.slug)!} eager as="h1"><Content /></EssayPage>

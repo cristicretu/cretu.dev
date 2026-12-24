@@ -29,7 +29,7 @@ const tidy = (s: string) => { const t = s.replace(/\.$/, '').trim(); return t ==
 export const essays = (await getCollection('writing'))
   .map((p) => ({
     slug: p.slug,
-    href: `/writing/${p.slug}`,
+    href: `/writing/${p.slug}/`,
     title: tidy(p.data.title),
     summary: tidy(p.data.summary ?? ''),
     date: new Date(p.data.publishedAt),
@@ -72,3 +72,5 @@ export const row: Piece[] = [...new Set([...shots, ...essays].map((x) => x.year)
   const dated = all.filter((x) => x.day).sort((a, b) => b.day.localeCompare(a.day)), rest = all.filter((x) => !x.day);
   return [...dated.map((x, k) => ({ at: k, piece: x.piece })), ...rest.map((x, k) => ({ at: ((k + 0.5) / rest.length) * dated.length - 0.5, piece: x.piece }))].sort((a, b) => a.at - b.at).map((x) => x.piece);
 });
+/** A project's name in an address. */
+export const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');

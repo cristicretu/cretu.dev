@@ -59,7 +59,7 @@ export default defineConfig({
   },
   integrations: [
     mdx(),
-    sitemap(),
+    sitemap({ filter: (page) => !page.endsWith('/text/') }),
   ],
   markdown: {
     syntaxHighlight: false,
