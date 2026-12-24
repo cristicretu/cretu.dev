@@ -370,6 +370,10 @@ for (const b of all('.kind')) {
   });
 }
 
+/* ---- Arriving by a link to one piece: the row stays out of sight until that piece is drawn over it ---- */
+const arrived = () => { requestAnimationFrame(() => { delete document.documentElement.dataset.arriving; }); };
+if (document.documentElement.dataset.arriving) setTimeout(arrived, 5000); // if the essay can't be loaded, at least show the row
+
 /* ---- Opening a project: the camera goes in ---- */
 function place(i: Item) {
   if (!i.r) { sheetW = small ? W : 720; sheetX = (W - sheetW) / 2; sheetY = small ? 0 : W <= 960 ? 60 : 36; const h = (i.h * sheetW) / i.w; sheetH = Math.max(innerHeight - sheetY, h); sheet.style.height = `${sheetH}px`; Object.assign(box, { x: sheetX, y: sheetY, w: sheetW, h }); return; }
@@ -414,9 +418,9 @@ document.addEventListener('focusin', (e) => { if (o.to && stage.ariaHidden === '
 function hand(el: HTMLElement) { el.style.outline = 'none'; el.addEventListener('blur', () => { el.style.outline = ''; }, { once: true }); el.focus({ preventScroll: true }); }
 function enter(n: number, now = false) {
   if (open >= 0 && open !== n) { if (o.x > 0.2 && !now) return; o.x = o.v = 0; }
-  move = null; tug = false; if (open !== n) show(n);
+  move = null; tug = false; if (now) $<HTMLImageElement>('img', items[n].el).decoding = 'sync'; if (open !== n) show(n);
   flag(view, 'now', now); view.hidden = false; void view.offsetWidth; flag(view, 'on'); view.style.pointerEvents = '';
-  aside(true); send(o, 1, 12, 0.88, now); address(n); play(); hand($('.close', view));
+  aside(true); send(o, 1, 12, 0.88, now); address(n); play(); hand($('.close', view)); arrived();
 }
 function close(now = false, back = false) {
   if (open < 0 || view.hidden) return;
@@ -502,9 +506,9 @@ const book = reading((a, html, { instant }) => {
   if (open >= 0 && open !== n && !turning) { o.x = o.v = 0; }
   if (instant && !turning) level(1, true);
   if (instant || turning || (z.to === 1 && hidden(items[n]))) jump(posFor(items[n]));
-  text.innerHTML = html; following(n); essay = true; if (open !== n) show(n); else place(items[n]);
+  text.innerHTML = html; if (instant) $<HTMLImageElement>('.pg-cover', text)?.setAttribute('decoding', 'sync'); following(n); essay = true; if (open !== n) show(n); else place(items[n]);
   flag(read, 'now', instant); read.hidden = false; sheet.scrollTop = 0; scrolled = false; read.style.pointerEvents = ''; void read.offsetWidth; flag(read, 'on');
-  flag(items[n].el, 'out'); send(o, 1, 12, 0.9, instant); play(); sheet.focus({ preventScroll: true }); aside(true);
+  flag(items[n].el, 'out'); send(o, 1, 12, 0.9, instant); play(); sheet.focus({ preventScroll: true }); aside(true); arrived();
   if (turning && !instant && !calm.matches) text.animate([{ opacity: 0, transform: 'translateY(28px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
 }, ({ instant }) => {
   if (open < 0) return;

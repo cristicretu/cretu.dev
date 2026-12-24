@@ -5,6 +5,11 @@ html, body { overscroll-behavior: none; overflow: hidden; height: 100%; }
 /* The colour of whatever is open, over the page and under everything on it. */
 .tone { position: fixed; inset: 0; opacity: 0; pointer-events: none; }
 
+/* Opened by a link to one piece: its colour, and an empty page if it's an essay, until the piece itself is there. */
+html[data-arriving] .tone { opacity: 1 !important; background: var(--arrive, light-dark(#d9d9d5, #2b2b28)); }
+html[data-arriving='essay'] .tone::after { content: ''; position: absolute; top: var(--drop); bottom: 0; left: calc(50% - var(--page) * 0.5px); width: calc(var(--page) * 1px); border-radius: 22px 22px 0 0; background: var(--sheet); }
+html[data-arriving] :is(.stage, .top, .links, .foot) { opacity: 0; transition: none; pointer-events: none; }
+
 /* The scroller is native and covers the page. Its contents sit on a pinned stage and camera.ts places them. */
 .row { position: fixed; z-index: 1; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; outline: none; overscroll-behavior: none; touch-action: pan-x; }
 .row::-webkit-scrollbar { display: none; }
@@ -155,6 +160,7 @@ html, body { overscroll-behavior: none; overflow: hidden; height: 100%; }
 }
 
 @media (max-width: 760px) {
+  html[data-arriving='essay'] .tone::after { left: 0; width: 100%; }
   :root { --page: 390; --pad: 24px; --pad-top: 72px; --drop: 0px; }
   .top { left: 22px; right: 22px; top: 20px; font-size: 19px; line-height: 27px; }
   .top h1 { max-width: none; }

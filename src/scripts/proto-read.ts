@@ -1,10 +1,13 @@
 /* Lets a prototype show an essay without leaving: fetches its page and hands back the text.
    Links stay real links, so new tabs, sharing and no-script all still work. */
+/** Started by the page itself when the address already names an essay (CameraPage.astro). */
+declare global { interface Window { arrival?: { path: string; page: Promise<Response | null> } } }
 const pages = new Map<string, Promise<string | null>>();
 export function load(href: string) {
   let p = pages.get(href);
   if (!p) {
-    p = fetch(href).then(async (r) => {
+    const path = new URL(href).pathname.replace(/\/?$/, '/'), early = window.arrival?.path === path ? window.arrival.page : null; // without the slash the server answers with a redirect first
+    p = Promise.resolve(early).then((r) => r ?? fetch(path)).then(async (r) => {
       if (!r.ok) return null;
       const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
       for (const s of doc.querySelectorAll('style[data-essay-css]')) {
