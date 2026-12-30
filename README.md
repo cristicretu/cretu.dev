@@ -25,6 +25,7 @@ it's an [astro](https://astro.build) site with no framework on the page, just cs
 
 - `src/scripts/camera.ts`: the row. moving, zooming, opening and closing
 - `src/components/CameraPage.astro` and `src/styles/camera.css`: how it's built and how it looks
+- `src/scripts/ink/`: [/ink](https://cretu.dev/ink/), a sheet of paper everyone on it draws on together, and the same ink behind the homepage. `tools/ink-check.mjs` tests it with real browsers
 - `src/pages/`: the addresses. each one is the same row, with that piece already open
 - `src/data/work.ts`: the projects
 - `src/content/writing/`: the essays

@@ -1,0 +1,10 @@
+---
+/* The homepage's paper: other visitors' ink, behind the cards. Nothing in it can be touched. */
+---
+<canvas class="ink" aria-hidden="true" hidden></canvas>
+<script>
+  /* After everything else, and not on a connection that's being saved. */
+  const go = () => { if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) import('@/scripts/ink/home').then((m) => m.start()); };
+  const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 800));
+  if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+</script>
