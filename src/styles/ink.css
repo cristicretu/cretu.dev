@@ -4,6 +4,7 @@
 .nibs { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; transition: opacity 180ms ease; }
 .nibs i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--bg); opacity: 0; transition: opacity 300ms ease; will-change: transform; }
 .here { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.here[hidden] { display: none; }
 .top[data-away] ~ .nibs { opacity: 0; }
 .links .here { pointer-events: auto; }
+/* On a phone the links start from the left, so the one that changes goes last and the others stay put. */
+@media (max-width: 760px) { .links a.here { order: 1; } }

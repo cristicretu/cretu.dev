@@ -19,7 +19,7 @@ async function open(opts, path, { norelay, nomesh, ctx } = {}) {
   const p = await c.newPage(); p.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errors.push(`${path}: ${m.text()}`); }); p.on('pageerror', (e) => errors.push(`${path}: ${e.message}`));
   await p.goto(SITE + path); return p;
 }
-const count = (p, n, ms = 15000) => p.waitForFunction((n) => { const h = document.querySelector('.here'); return (n > 1 ? h?.textContent === `${n} here` && !h.hidden : !h?.textContent || h.hidden); }, n, { timeout: ms }).then(() => true, () => false);
+const count = (p, n, ms = 15000) => p.waitForFunction((n) => { const h = document.querySelector('.here'); return (n > 1 ? h?.textContent === `${n} here` : !h?.textContent || h.textContent === 'Ink'); }, n, { timeout: ms }).then(() => true, () => false);
 /** How many pixels aren't paper. */
 async function inked(p, clip) {
   const { data, info } = await sharp(await p.screenshot({ clip, scale: 'css' })).removeAlpha().raw().toBuffer({ resolveWithObject: true }); let n = 0;
@@ -81,8 +81,9 @@ await part('controls', async () => {
 });
 for (const [name, opts] of [['home', DESK], ['homephone', PHONE]]) await part(name, async () => {
   const wide = name === 'home', a = await open(opts, '/'); await a.waitForSelector('.stage.ready'); await sleep(1500);
-  check('alone, nothing is added', await a.evaluate(() => document.querySelector('.ink').hidden && document.querySelector('.here').hidden && !document.querySelector('.nibs i')));
-  const others = [await open(DESK, '/'), await open(DESK, '/')]; check('three people, three here', await count(a, 3));
+  check('alone, nothing is added', await a.evaluate(() => document.querySelector('.ink').hidden && document.querySelector('.here').textContent === 'Ink' && !document.querySelector('.nibs i')));
+  const x = () => a.$eval('.links a[href*="x.com"]', (e) => e.getBoundingClientRect().x), x0 = await x(); await a.screenshot({ path: `${out}/${name}-alone.png` }); await a.click('.here'); check('alone, Ink goes to /ink', /^\/ink\/?$/.test(new URL(a.url()).pathname)); await a.goBack(); await a.waitForSelector('.stage.ready'); await sleep(1500);
+  const others = [await open(DESK, '/'), await open(DESK, '/')]; check('three people, three here', await count(a, 3)); check('the links beside it stay put', Math.abs(await x() - x0) < 0.5);
   if (wide) await a.mouse.move(700, 830);
   await Promise.all(others.map((o, k) => wave(o, { x: 260, y: k ? 170 : 800, w: 900, h: k ? 40 : 50, turns: 3 - k, ms: 1500, down: false }))); if (wide) await wave(a, { x: 1300, y: 200, w: -500, h: 40, ms: 600, down: false }); await sleep(200);
   await a.screenshot({ path: `${out}/${name}.png` }); check('their cursors are on the page', await a.$$eval('.nibs i', (l) => l.filter((e) => e.style.opacity === '1').length) === 2);

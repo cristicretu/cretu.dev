@@ -19,7 +19,7 @@ export function start() {
     others = new Others(paper, dots, wake, undefined, 5); pen = new Pen(paper, pigment(room.me.id), room.me.id); wake();
   };
   const room = new Room(false, {
-    count(n) { link.hidden = n < 2; if (n > 1) { link.textContent = `${n} here`; setup(); } },
+    count(n) { link.textContent = n > 1 ? `${n} here` : 'Ink'; if (n > 1) { link.setAttribute('aria-label', `Ink, ${n} here`); setup(); } else link.removeAttribute('aria-label'); },
     samples(p, s) { if (!p.ink) others?.take(p, s); },
     clear(p) { others?.clear(p); }, gone(p) { others?.gone(p); },
   });

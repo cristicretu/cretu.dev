@@ -77,7 +77,7 @@ const sheets = ['2024', '2025', 'gradients'].map((s) => essays.find((e) => e.slu
       <button type="button" class="kind" data-kind="essay" aria-pressed={only === 'essay' ? 'true' : 'false'}><span class="pile pages" aria-hidden="true">{sheets.map((e, k) => <span style={`--k:${k - 1}`}><img src={small(e.cover!.src)} alt="" draggable="false" decoding="async" /></span>)}</span><span class="word">{essays.length} essays</span></button>
     </p>
   </header>
-  <p class="soft links" data-away={w && ''}>{ink && <a class="link here" href="/ink/" hidden></a>}<a class="link" href="https://x.com/cristicrtu">X</a><a class="link" href="https://github.com/cristicretu">GitHub</a></p>
+  <p class="soft links" data-away={w && ''}><a class="link here" href="/ink/">Ink</a><a class="link" href="https://x.com/cristicrtu">X</a><a class="link" href="https://github.com/cristicretu">GitHub</a></p>
 
   {ink && <div class="nibs" aria-hidden="true"></div>}
 
