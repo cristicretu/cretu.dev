@@ -56,6 +56,7 @@ export default defineConfig({
     '/resources': '/',
     '/portrait': '/',
     '/p/5': '/',
+    '/cursors': '/ink',
   },
   integrations: [
     mdx(),

@@ -1,0 +1,38 @@
+---
+import Site from '@/layouts/Site.astro';
+import '@/styles/ink.css';
+---
+<Site title="Ink" description="A sheet of paper that everyone here draws on together. It dries clean in a few seconds." image="/static/images/og/ink.jpg">
+  <canvas class="ink" role="img" aria-label="A sheet of paper to draw on"></canvas>
+  <div class="nibs" aria-hidden="true"></div>
+  <main>
+    <h1 class="say">Draw something. <span class="soft">Everyone here can see it, and it dries clean in a few seconds.</span></h1>
+    <p class="soft links"><span class="here" role="status"></span><a class="link" href="/">Back to cretu.dev</a></p>
+    <p class="tools soft"><button type="button" data-sound aria-pressed="false">Sound</button><button type="button" data-clear>Clear mine</button><button type="button" data-save>Save PNG</button></p>
+  </main>
+</Site>
+<script>import '@/scripts/ink/page';</script>
+
+<style>
+  :global(:root) { --bg: light-dark(#f3f3f1, #111110); }
+  :global(html), :global(body) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .ink { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
+  main { user-select: none; -webkit-user-select: none; }
+  /* The words let the pen through, and leave once it's clear what to do. */
+  .say { position: fixed; z-index: 4; left: 56px; top: 38px; max-width: min(560px, calc(100vw - 380px)); font-size: 22px; line-height: 34px; letter-spacing: -0.018em; font-weight: 500; text-wrap: balance; pointer-events: none; transition: opacity 600ms ease; }
+  :global(body[data-drawn]) .say { opacity: 0; }
+  .links { position: fixed; z-index: 4; right: 56px; top: 43px; display: flex; gap: 18px; pointer-events: none; }
+  .links a, .tools button { pointer-events: auto; }
+  .tools { position: fixed; z-index: 4; left: 46px; bottom: calc(28px + env(safe-area-inset-bottom)); display: flex; pointer-events: none; }
+  .tools button { padding: 8px 10px; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease, transform 160ms var(--ease-out); }
+  .tools button:active { transform: scale(0.97); }
+  .tools button[aria-pressed='true'] { color: var(--ink); text-decoration-color: currentColor; }
+  @media (hover: hover) and (pointer: fine) { .tools button:hover { color: var(--ink); } }
+  @media (max-width: 760px) {
+    .say { left: 22px; right: 22px; top: 62px; max-width: none; font-size: 19px; line-height: 27px; }
+    .links { left: 22px; right: 22px; top: 8px; flex-direction: row-reverse; justify-content: space-between; font-size: 14px; line-height: 44px; }
+    .tools { left: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); font-size: 14px; }
+    .tools button { min-height: 44px; padding-inline: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .say { transition: none; } }
+</style>
