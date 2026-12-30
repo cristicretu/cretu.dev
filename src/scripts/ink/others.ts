@@ -8,16 +8,15 @@ import { DOWN, GONE, type Sample } from './wire';
 type Hand = { pen: Pen; x: number; y: number; vx: number; vy: number; t: number; dot: HTMLElement; dx: number; dy: number; shown: boolean; idle: boolean };
 type Group = { x: number; y: number; sx: number; sy: number; last: number };
 type Other = { peer: Peer; q: Sample[]; base: number; late: number; hands: Map<number, Hand>; group: Group | null; loose: boolean; active: number };
-const MOST = 40;
 
 export class Others {
   private all = new Map<number, Other>();
-  constructor(private paper: Paper, private dots: HTMLElement, private wake: () => void, private pluck?: Pluck) {}
+  constructor(private paper: Paper, private dots: HTMLElement, private wake: () => void, private pluck?: Pluck, private most = 40) {}
 
   take(peer: Peer, list: Sample[]) {
     const now = performance.now(); let o = this.all.get(peer.id);
     if (!o) {
-      if (this.all.size >= MOST) { const idlest = [...this.all.values()].reduce((a, b) => (a.active < b.active ? a : b)); if (now - idlest.active < 3000) return; this.gone(idlest.peer); }
+      if (this.all.size >= this.most) { const idlest = [...this.all.values()].reduce((a, b) => (a.active < b.active ? a : b)); if (now - idlest.active < 3000) return; this.gone(idlest.peer); }
       this.all.set(peer.id, (o = { peer, q: [], base: Infinity, late: 30, hands: new Map(), group: null, loose: true, active: now }));
     }
     o.active = now;

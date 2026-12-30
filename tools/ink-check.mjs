@@ -98,6 +98,18 @@ for (const [name, opts] of [['home', DESK], ['homephone', PHONE]]) await part(na
   }
   await a.click('.here'); check('the count goes to /ink', /^\/ink\/?$/.test(new URL(a.url()).pathname)); await shut(a, ...others);
 });
+await part('iphone', async () => { // Safari on a phone: sound can start from a tap, never from a stroke
+  const c = await browser.newContext(PHONE); await c.addInitScript(() => { let tap = false; addEventListener('click', () => { tap = true; setTimeout(() => { tap = false; }); }, true); const go = AudioContext.prototype.resume, Real = AudioContext; window.AudioContext = class extends Real { constructor() { super(); window.__sound = this; if (!tap) this.suspend(); } }; Real.prototype.resume = function () { return tap ? go.call(this) : new Promise(() => {}); }; Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } }); });
+  const a = await open(PHONE, '/ink/', { ctx: c }), says = () => a.getAttribute('[data-sound]', 'aria-pressed'), plays = () => a.evaluate(() => window.__sound?.state === 'running');
+  await finger(a, loop(195, 430, 90), 300); await sleep(200); check('after a stroke, the button tells the truth', await says() === String(await plays()), `button ${await says()}, playing ${await plays()}`);
+  await a.tap('[data-sound]'); await sleep(300); check('one tap on Sound plays it', await says() === 'true' && await plays()); check('even with the silent switch on', await a.evaluate(() => navigator.audioSession.type === 'playback'));
+  await a.tap('[data-sound]'); await sleep(700); check('another tap stops it and lets go of the speaker', await says() === 'false' && !(await plays())); await shut(a);
+});
+await part('homecap', async () => { // no network: a second tab plays twelve people on the homepage
+  const a = await open(DESK, '/', { norelay: true }), z = await a.context().newPage(); await z.goto(SITE + '/robots.txt'); await sleep(1500);
+  await z.evaluate(() => { const ch = new BroadcastChannel('ink'), t0 = performance.now(); let n = 0; setInterval(() => { const t = performance.now() - t0; for (let k = 0; k < 12; k++) { const b = new Uint8Array(24), v = new DataView(b.buffer); b[0] = 18; v.setUint32(1, 7919 * (k + 1)); v.setUint16(6, 1440); v.setUint16(8, 900); v.setUint16(10, n & 65535); v.setUint32(12, t); b[16] = 1; v.setUint16(19, (0.5 + 0.4 * Math.sin(t / 600 + k)) * 65535); v.setUint16(21, (0.5 + 0.45 * Math.cos(t / 500 + k)) * 65535); b[23] = 128; ch.postMessage(b); } n++; }, 16); });
+  check('twelve others are counted', await count(a, 13, 6000)); await sleep(800); const dots = await a.$$eval('.nibs i', (l) => l.filter((e) => e.style.opacity === '1').length); check('five are drawn', dots === 5, `${dots}`); await shut(a);
+});
 await part('vanish', async () => {
   const a = await open(DESK, '/ink/'), b = await open(DESK, '/ink/'); await count(b, 2); const t = Date.now(); a.goto('chrome://crash').catch(() => {}); const ok = await count(b, 1, 7000); check('someone who drops off without a word is gone in about 4 s', ok, `${Date.now() - t} ms`); await shut(a, b);
 });

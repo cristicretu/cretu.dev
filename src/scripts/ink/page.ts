@@ -10,7 +10,8 @@ const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const canvas = $<HTMLCanvasElement>('.ink'), here = $('.here'), say = $('.say'), hush = $('[data-sound]');
 let raf = 0, others: Others | null = null;
 const pens = new Map<number, Pen>(), fingers = new Map<number, number>();
-const sound = new Sound();
+const show = () => hush.setAttribute('aria-pressed', String(sound.on));
+const sound = new Sound(show);
 
 const frame = () => {
   raf = 0; const now = performance.now(); let busy = others!.frame(now); for (const p of pens.values()) busy = p.frame(now) || busy;
@@ -42,12 +43,11 @@ else {
   const all = (e: PointerEvent) => { const l = e.getCoalescedEvents?.() ?? []; return l.length ? l : [e]; };
 
   let picked = localStorage.getItem('ink-sound');
-  const show = () => hush.setAttribute('aria-pressed', String(sound.on));
-  hush.addEventListener('click', () => { if (sound.on) sound.stop(); else sound.start(); picked = sound.on ? 'on' : 'off'; localStorage.setItem('ink-sound', picked); show(); });
+  hush.addEventListener('click', () => { const off = sound.on; if (off) sound.stop(); else sound.start(); picked = off ? 'off' : 'on'; localStorage.setItem('ink-sound', picked); });
 
   canvas.addEventListener('pointerdown', (e) => {
     if (e.button) return; const c = which(e, true); if (c < 0) return; canvas.setPointerCapture(e.pointerId);
-    if (!sound.on && picked !== 'off') { sound.start(); show(); } sound.nudge();
+    if (picked !== 'off' && !sound.on && !(e.pointerType === 'touch' && 'audioSession' in navigator)) sound.start(); // on an iPhone, only the button
     put(e, c, DOWN); document.body.toggleAttribute('data-drawn', true);
   });
   canvas.addEventListener('pointermove', (e) => { const c = which(e); if (c >= 0) for (const k of all(e)) put(k, c, e.buttons & 1 ? DOWN : HOVER); });
