@@ -222,5 +222,29 @@
   "dark": true,
   "clip": true,
   "ground": false
+ },
+ "repo-bloom": {
+  "w": 1920,
+  "h": 1200,
+  "tone": "#324a23",
+  "dark": true,
+  "clip": true,
+  "ground": false
+ },
+ "split-morph": {
+  "w": 1920,
+  "h": 1200,
+  "tone": "#44423e",
+  "dark": true,
+  "clip": true,
+  "ground": true
+ },
+ "yt-drive": {
+  "w": 1920,
+  "h": 1200,
+  "tone": "#0e4961",
+  "dark": true,
+  "clip": false,
+  "ground": true
  }
 }

@@ -10,7 +10,7 @@ const picture = (w: WorkCardType) => {
   return key && size[key] ? { src: `/static/images/p/${key}.webp`, width: size[key][0], height: size[key][1] } : null;
 };
 const cover = (slug: string) => { const c = (covers as unknown as Record<string, [number, number]>)[slug]; return c ? { src: `/static/images/p/cover-${slug}.webp`, width: c[0], height: c[1] } : null; };
-const say = (s: string) => (s[0].toUpperCase() + s.slice(1)).replace(/\bai\b/gi, 'AI').replace(/swiftui/i, 'SwiftUI').replace(/\bios\b/gi, 'iOS').replace(/\bhn\b/i, 'HN').replace(/\b(css|glsl|hr|og|ftc|ubb|cs|os|3d|ui|fps|pdf|pr)\b/gi, (m) => m.toUpperCase()).replace(/\bwebgl\b/gi, 'WebGL').replace(/\blidar\b/gi, 'LiDAR').replace(/\bmacos\b/gi, 'macOS').replace(/\bwireguard\b/gi, 'WireGuard').replace(/\bdevfest cluj-napoca\b/gi, 'DevFest Cluj-Napoca').replace(/\b(romanian|metal)\b/g, (m) => m[0].toUpperCase() + m.slice(1));
+const say = (s: string) => (s[0].toUpperCase() + s.slice(1)).replace(/\bai\b/gi, 'AI').replace(/swiftui/i, 'SwiftUI').replace(/\bios\b/gi, 'iOS').replace(/\bhn\b/i, 'HN').replace(/\b(css|glsl|hr|og|ftc|ubb|cs|os|3d|ui|fps|pdf|pr)\b/gi, (m) => m.toUpperCase()).replace(/\bwebgl\b/gi, 'WebGL').replace(/\blidar\b/gi, 'LiDAR').replace(/\bmacos\b/gi, 'macOS').replace(/\bmac\b/g, 'Mac').replace(/\bgithub\b/gi, 'GitHub').replace(/\byoutube\b/gi, 'YouTube').replace(/\biphone\b/gi, 'iPhone').replace(/\bwireguard\b/gi, 'WireGuard').replace(/\bdevfest cluj-napoca\b/gi, 'DevFest Cluj-Napoca').replace(/\b(romanian|metal)\b/g, (m) => m[0].toUpperCase() + m.slice(1));
 const me = 'Cristian Crețu';
 export const projects = works.map((w) => ({
   ...w,
@@ -47,6 +47,7 @@ export type Essay = (typeof essays)[number];
 import media from './plates.json';
 /* This year's, by the name of their picture (tools/plates.py). One that isn't listed isn't shown. */
 const recent: Record<string, string> = {
+  'Repo Bloom': 'repo-bloom', 'Split Morph': 'split-morph', 'YT Drive': 'yt-drive',
   POV: 'pov', 'Chair Sumo': 'chair-sumo', 'Diri Reflex': 'reflex', Kerf: 'kerf', 'Anara for iOS': 'anara-ios', 'Lector Engine': 'lector', Pathfinder: 'pathfinder',
   'Design Eng Video': 'design-eng-video', 'One Engineer, a Team of 30': 'one-engineer', 'anara.com': 'anara-com', 'UBB Archive': 'ubb',
 };

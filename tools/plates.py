@@ -17,6 +17,9 @@ store = fun / 'anara-tf56/apps/ios/AppStore/screenshots/iphone-6.9'
 
 # name: (kind, picture or pictures, crop as left, top, right, bottom, hue in degrees if its own colour isn't right, clip, second it starts at). No picture: the clip's first frame
 PLATES = {
+    'repo-bloom': ('fill', None, None, None, new / 'repo-bloom.mp4'),
+    'split-morph': ('window', None, None, None, new / 'split-morph.mp4'),
+    'yt-drive': ('window', new / 'yt-drive.webp', (0, 0, 820, 512)),
     'pov': ('fill', Path.home() / 'code/pov/shots/teammate.jpg', (0, 90, 1440, 990)),
     'design-eng-video': ('fill', None, None, None, new / 'design-eng-video.mp4'),
     'reflex': ('window', new / 'reflex.webp', None),

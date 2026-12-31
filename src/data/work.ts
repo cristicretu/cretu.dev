@@ -13,6 +13,30 @@ export type WorkCardType = {
 export const works: WorkCardType[] = [
   // 2026
   {
+    title: "Repo Bloom",
+    description: "your year on github, grown into a garden",
+    year: 2026,
+    date: "2026-12-31",
+    authors: ["Cristian Crețu"],
+    link: "https://2026.cretu.dev/",
+  },
+  {
+    title: "Split Morph",
+    description: "drag a sidebar row into a live split pane",
+    year: 2026,
+    date: "2026-12-30",
+    authors: ["Cristian Crețu"],
+    link: "https://split-morph.cretu.dev/",
+  },
+  {
+    title: "YT Drive",
+    description: "a mac folder that keeps its files on youtube",
+    year: 2026,
+    date: "2026-12-28",
+    authors: ["Cristian Crețu"],
+    link: "https://github.com/cristicretu/yt-drive",
+  },
+  {
     title: "POV",
     description: "swift and metal raytraced helmet-cam fps",
     year: 2026,

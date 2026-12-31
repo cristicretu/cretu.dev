@@ -1,0 +1,110 @@
+---
+title: 'I mounted YouTube as a hard drive'
+publishedAt: '2026-12-31'
+summary: 'and all of GitHub as a folder, with a protocol from 1995'
+---
+
+There's a folder on my Mac called `~/gh`, and all of GitHub is in it.
+
+I didn't clone anything. You `cd` into any repo that exists and the files are just there. Next to it there's `~/yt-drive`, which looks like a normal folder in Finder, except every file in it is stored as a YouTube video.
+
+Both of them work because of the same trick, and the trick is from 1995.
+
+# The trick
+
+Normally if you want to invent a filesystem on a Mac you need macFUSE, which for years meant installing a kernel extension, rebooting into recovery mode and lowering your security settings. Nobody is doing that to try a side project.
+
+But your Mac already knows how to mount a folder from another computer. It's called NFS, version 3 is from 1995 (older than me), and the client ships with macOS. And nothing says the other computer has to be another computer.
+
+So you write a tiny NFS server, run it on localhost, and tell macOS to mount it:
+
+```bash
+/sbin/mount_nfs \
+  -o vers=3,tcp,nolocks,port=$PORT,mountport=$PORT \
+  127.0.0.1:/ ~/gh
+```
+
+That's it. No kernel extension, no sudo. Finder thinks it's a network drive. When it asks "what's in this folder?" or "give me the first 128 KB of this file", it's asking your code, and your code can answer whatever it wants.
+
+# GitHub as a folder
+
+[gh-mount](https://github.com/cristicretu/gh-mount) answers with GitHub.
+
+```bash
+gh-mount ~/gh
+
+ls ~/gh/torvalds/linux
+rg "createElement" ~/gh/facebook/react/packages/react/src
+diff ~/gh/facebook/react@v18.3.1/packages/react/package.json \
+     ~/gh/facebook/react@v19.0.0/packages/react/package.json
+```
+
+Any repo, any branch, any tag, any commit. Even pull requests, they're in `.prs/`. Nothing downloads until you start opening things.
+
+Listing the Linux kernel and reading its README takes about 330ms the first time, and 0.2ms after that. I went through Linux and React and the cache on disk was 544 KB. Zero cloned.
+
+The best part is that nothing had to be taught about it. `rg`, `diff`, your editor. They all know what a folder is.
+
+The problem is speed. A filesystem gets asked a ridiculous number of tiny questions, and every one of them could be a round trip to GitHub. Two things save you.
+
+The first is that git never changes its mind. Every file and every folder is named after the hash of what's inside, so once I have one I can keep it forever and never check again. The only thing that can go stale is a name like `main`. So gh-mount re-checks names in the background, and if a branch moves while you have a file open, you keep reading the commit you started on.
+
+The second is guessing. If you open two files in a folder you're probably going to open the rest, so it starts downloading them. If you list a second folder you're probably walking the whole repo, so it asks for the entire tree at once. That one change took the first walk through vite from 49 seconds to about 2.
+
+# YouTube as a hard drive
+
+YouTube stores an absurd amount of video for free. A file is just bits. You can see where this is going.
+
+[yt-drive](https://github.com/cristicretu/yt-drive) is a folder. You drop a PDF in, it turns the PDF into a video, uploads it as unlisted, and when you open the file again it downloads the video and turns it back.
+
+**This one is just an experiment. Please don't actually use it.** Storing your files on YouTube is against their terms of service. I only wanted to see if it was possible.
+
+This is what a file looks like (it's yt-drive's own source code):
+
+<img
+  src="/static/images/mounting-youtube/frame.webp"
+  alt="A video frame full of small black and white squares, with the file name codec.rs at the top"
+  width="2560"
+  height="1440"
+/>
+
+Every little square is one bit. Black is 0, white is 1.
+
+The hard part is that YouTube doesn't keep your video. It re-encodes it, and it only cares that the result looks the same to a human. You need it to be the same down to the last bit.
+
+So you make it very hard to misread:
+
+- Only black and white. Video codecs throw away most of the color, so there's nothing in the color.
+- The squares are 4x4 pixels, but only the 2x2 in the middle gets read. Compression smears the edges, so ignore the edges.
+- Every frame has a strip of known squares at the top, so the decoder can check what "black" and "white" turned into after YouTube was done with them.
+- The bits get scrambled with a fixed pattern first. Otherwise a file full of zeros is a solid black frame, and there's no telling what the encoder does to that.
+- Reed-Solomon on top of everything, the same error correction that lets a scratched CD still play. Every 239 bytes get 16 extra, which is enough to fix any 8 broken ones. There are also entire extra frames, so you can lose a few and still get the file back.
+
+My first version used 8x8 squares at 720p and fit 1,308 bytes in a frame. Going down to 4x4 at 1440p gets you 24,790. 19x more, and it still comes back from YouTube bit for bit. An 825 KB file is 1.7 seconds of video.
+
+If you want to see it work, you can decode the one I uploaded (you need ffmpeg and yt-dlp). It's a real paper, sitting on YouTube as a third of a second of static:
+
+```bash
+cargo install --git https://github.com/cristicretu/yt-drive
+yt-drive decode --open https://youtu.be/WUk3bjq6ttQ
+```
+
+It takes about 4 seconds, and the PDF that comes out is identical to the one I put in. Same SHA-256.
+
+# Things that broke
+
+**The first file I dragged in failed.** YouTube titles can't be longer than 100 characters, and it was a paper called "Polycentric systems for coping with collective action and global environmental change". With `yt-drive: ` in front and `(2) (1).pdf` at the end you're over.
+
+**Then Google cut me off.** "The user has exceeded the number of videos they may upload." Fair.
+
+**Finder lies.** When you copy a file, Finder first makes it the full size and only then writes what's inside. yt-drive saw a brand new file, got excited, and started making a video of nothing but zeros. Now it waits until the writing stops. Finder also drops a `.DS_Store` in every folder it looks at, and I really didn't want those on YouTube, so they stay in memory.
+
+**macOS gets impatient.** It learns how fast your server usually answers and lowers its timeout to match. gh-mount usually answers from memory, so when GitHub needed a few seconds, macOS just gave up on the file. I had set 10 seconds, it quit after about 5. The fix is a mount option called `dumbtimer`.
+
+**If your server crashes, the folder stays.** And everything that touches it hangs, including the code you wrote to check if it's hanging.
+
+# Should you use these?
+
+gh-mount, yes. `brew install cristicretu/tap/gh-mount`. It's great for reading the source of something without ending up with one more clone on your disk.
+
+yt-drive, no. It's an experiment and it's against YouTube's terms of service, so please don't put your files there. Even if you ignore that, you get around 6 uploads a day, and one day they'll change the encoder and your thesis is gone.
