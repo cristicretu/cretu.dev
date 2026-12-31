@@ -93,13 +93,13 @@ It takes about 4 seconds, and the PDF that comes out is identical to the one I p
 
 # Things that broke
 
-**The first file I dragged in failed.** YouTube titles can't be longer than 100 characters, and it was a paper called "Polycentric systems for coping with collective action and global environmental change". With `yt-drive: ` in front and `(2) (1).pdf` at the end you're over. Academics, man.
+**The first file I dragged in failed.** YouTube titles can't be longer than 100 characters, and it was a paper called "Polycentric systems for coping with collective action and global environmental change". With `yt-drive: ` in front and `(2) (1).pdf` at the end you're over.
 
 **Then Google cut me off.** "The user has exceeded the number of videos they may upload." Fair.
 
 **Finder lies.** When you copy a file, Finder first makes it the full size and only then writes what's inside. yt-drive saw a brand new file, got excited, and started making a video of nothing but zeros. Now it waits until the writing stops. Finder also drops a `.DS_Store` in every folder it looks at, and I really didn't want those on YouTube, so they stay in memory.
 
-**macOS gets impatient.** It learns how fast your server usually answers and lowers its timeout to match. gh-mount usually answers from memory, so when GitHub needed a few seconds, macOS just gave up on the file. I had set 10 seconds, it quit after about 5. The fix is a mount option called `dumbtimer`. I didn't make that up.
+**macOS gets impatient.** It learns how fast your server usually answers and lowers its timeout to match. gh-mount usually answers from memory, so when GitHub needed a few seconds, macOS just gave up on the file. I had set 10 seconds, it quit after about 5. The fix is a mount option called `dumbtimer`.
 
 **If your server crashes, the folder stays.** And everything that touches it hangs, including the code you wrote to check if it's hanging.
 
